@@ -7,8 +7,9 @@ Stack Exchange API
       │  collect (quota, backoff, resume)
       ▼
 data/raw/            JSONL.gz, response nguyên văn, chỉ ghi thêm
-      │  ├─ explore flatten ─► data/flat/*.parquet (chưa sạch, để khám phá) ─► explore excel
-      │  clean + integrate (5 bước, xem 05)
+      │  ├─ explore flatten ─► data/flat/*.parquet (chưa sạch, chỉ để xem nhanh) ─► explore excel
+      │  ├─ zip raw/ ─► gửi bên làm sạch qua Drive (D15)
+      │  clean + integrate (5 bước, xem 05), đọc thẳng từ raw
       ▼
 data/clean/          Parquet theo data contract (04)
       │  build documents
@@ -40,6 +41,7 @@ documents.json, documents.parquet, reports/eda/
 
 - Dữ liệu dự kiến vài chục đến vài trăm nghìn dòng. Pandas hoặc Polars xử lý được, **chưa cần Spark**.
 - Nếu muốn có phần "big data" (bài L8) cho báo cáo, có thể thêm một thí nghiệm phụ so sánh pipeline Python với Spark trên cùng dữ liệu. Không đặt Spark trên đường chính.
+- 29/10/2026: Nguyễn Huy, người chốt Q2, nghiêng về **dùng Spark cho bước làm sạch** trên toàn bộ dữ liệu, rồi cắt bớt khi train. Sau đó bước làm sạch được viết bằng PySpark, chạy trong Docker (mục "Thư viện sử dụng"); hai ý phía trên là đề xuất ban đầu.
 
 ## Thư viện sử dụng
 

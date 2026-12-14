@@ -16,12 +16,19 @@ tags = ["python"]
 # 1. Seed: top-voted questions per tag. Many are canonical originals with many duplicates.
 # 10 pages (1,000 seeds) took ~2,200 requests and gave ~10k questions (24/10/2026). Raised to 100
 # on 25/10 to collect as much as possible; the daily scheduled run continues until done.
-seed_pages_per_tag = 100
+# 100 pages gave 93,704 questions for 13,157 requests (26/10). Raised to 200 on 29/10 for a
+# margin in case cleaning drops many rows (~1.5 days of quota).
+# 200 pages with the linked fix (D16) gave 275,903 questions and 69,773 duplicate pairs (15/11).
+# Raised to 300 on 16/11; seeds are sorted by votes, so later pages bring fewer duplicates.
+seed_pages_per_tag = 300
 seed_sort = "votes"
 # 2. Linked: questions that link to the seeds; the ones closed as duplicates give labelled pairs.
 # Seeds have hundreds of linked questions each: 100 seeds per request timed out, so keep it small.
 linked_batch_size = 10
-linked_pages_per_batch = 3
+# The endpoint ignores `page`, so each request is a creation-date window of 100 (`todate`) and
+# every window is fetched until none is left. This is only a safety net (hits are logged in
+# state.truncated_ids). Until 14/11/2026 it was 3 pages that were all the same page.
+linked_pages_per_batch = 50
 # 3. Background: ordinary questions of the tag, used as non-relevant candidates.
 background_pages_per_tag = 1
 background_sort = "activity"
@@ -32,6 +39,9 @@ original_rounds = 3
 #    is only a safety net (hits are logged in state.truncated_ids).
 items_per_batch = 500
 max_pages_per_batch = 50
+# 6. Tag synonyms: the whole synonym table of the site (about 5,300 rows, 54 requests), to map
+#    any spelling of a tag to its main tag (to_tag). Resumes after the last page fetched.
+tag_synonym_pages = 100
 
 [paths]
 raw_dir = "data/raw"

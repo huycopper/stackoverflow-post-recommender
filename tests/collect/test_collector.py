@@ -61,7 +61,26 @@ def build_api() -> FakeApi:
         lambda p, q: p == "/answers/100/comments",
         page([{"comment_id": 600, "post_id": 100, "body": "works"}]),
     )
+    api.route(
+        lambda p, q: p == "/tags/synonyms",
+        page(
+            [
+                synonym("py", "python", applied=10),
+                synonym("dict", "dictionary", applied=5),
+            ]
+        ),
+    )
     return api
+
+
+def synonym(from_tag: str, to_tag: str, applied: int = 1) -> dict:
+    return {
+        "from_tag": from_tag,
+        "to_tag": to_tag,
+        "applied_count": applied,
+        "creation_date": 1300000000,
+        "last_applied_date": 1700000000,
+    }
 
 
 def make_collector(
@@ -111,8 +130,12 @@ def test_full_run_collects_everything(tmp_path, clock):
     assert "seed:python" in state.pages_exhausted
     assert sum(1 for p, q in api.calls if p == "/questions" and q["sort"] == "votes") == 1
 
-    # every data request uses the custom filter, and the key never reaches the raw store
-    assert all(q.get("filter") == "F" for p, q in api.calls if p != "/filters/create")
+    # every post request uses the custom filter (the synonym table needs none), and the key
+    # never reaches the raw store
+    no_filter = {"/filters/create", "/tags/synonyms"}
+    assert all(q.get("filter") == "F" for p, q in api.calls if p not in no_filter)
+    assert all("filter" not in q for p, q in api.calls if p == "/tags/synonyms")
+    assert "tag_synonyms" in state.pages_exhausted
     records = list(iter_raw(tmp_path / "raw"))
     assert {r["endpoint"] for r in records} == {
         "filters",
@@ -122,6 +145,7 @@ def test_full_run_collects_everything(tmp_path, clock):
         "answers",
         "question_comments",
         "answer_comments",
+        "tag_synonyms",
     }
     assert all("SECRET" not in r["url"] and "key" not in r["params"] for r in records)
 
@@ -154,6 +178,66 @@ def test_linked_uses_its_own_small_batches(tmp_path, clock):
     assert collector.state.linked_done == {1, 2}
 
 
+def linked_state() -> CollectorState:
+    return CollectorState(filter="F", seed_ids={1, 2})
+
+
+def windowed_linked(ids_newest_first: list[int], window: int = 2):
+    """Fake /linked that ignores `page` (like the real API) but honours `todate`."""
+
+    def handler(path, query):
+        todate = int(query["todate"]) if "todate" in query else None
+        older = [
+            question(i)
+            for i in ids_newest_first
+            if todate is None or question(i)["creation_date"] < todate
+        ]
+        return page(older[:window], has_more=len(older) > window)
+
+    return handler
+
+
+def test_linked_pages_by_creation_date_windows(tmp_path, clock):
+    api = FakeApi()
+    api.route(
+        lambda p, q: p == "/questions/1;2/linked",
+        windowed_linked([16, 15, 14, 13, 12], window=3),
+    )
+    collector = make_collector(api, clock, tmp_path, state=linked_state())
+    assert collector.run(["linked"]) is True
+
+    assert collector.state.fetched_question_ids == {12, 13, 14, 15, 16}
+    assert collector.state.linked_done == {1, 2}
+    assert all("page" not in q for _, q in api.calls)
+    assert all(q["sort"] == "creation" and q["order"] == "desc" for _, q in api.calls)
+    # The next window ends one second after the oldest question seen (14), so questions created
+    # in that same second are not skipped; 14 comes back once and is not counted as new.
+    assert [q.get("todate") for _, q in api.calls] == [None, "1700000015"]
+    assert collector.state.truncated_ids == {}
+
+
+def test_linked_stops_when_a_window_brings_nothing_new(tmp_path, clock):
+    api = FakeApi()
+    # The old behaviour of `page`: same items and has_more=true forever.
+    api.route(
+        lambda p, q: p == "/questions/1;2/linked", page([question(10), question(11)], has_more=True)
+    )
+    collector = make_collector(api, clock, tmp_path, state=linked_state())
+    assert collector.run(["linked"]) is True
+    assert len(api.calls) == 2
+    assert collector.state.linked_done == {1, 2}
+
+
+def test_linked_window_limit_is_logged(tmp_path, clock):
+    api = FakeApi()
+    api.route(lambda p, q: p == "/questions/1;2/linked", windowed_linked([16, 15, 14, 13, 12]))
+    collector = make_collector(api, clock, tmp_path, state=linked_state(), linked_pages_per_batch=2)
+    collector.run(["linked"])
+    assert collector.state.fetched_question_ids == {14, 15, 16}  # windows 16,15 then 15,14
+    assert collector.state.truncated_ids == {"linked": {1, 2}}
+    assert collector.state.linked_done == {1, 2}
+
+
 def test_unknown_step_is_rejected(tmp_path, clock):
     with pytest.raises(ValueError):
         make_collector(build_api(), clock, tmp_path).run(["seed", "typo"])
@@ -175,5 +259,36 @@ def test_summary_reports_counts(tmp_path, clock):
         "with_comments": 1,
     }
     assert result["comments"]["on_questions_expected"] == 3
+    assert result["tag_synonyms"] == {
+        "total": 2,
+        "question_tags_that_are_synonyms": [],
+        "question_tags_with_synonyms": 1,  # python, the main tag of "py"
+    }
     assert result["comments"]["leaky_duplicate_mentions"] == 1
     assert "closed_details" in result["fields"]["question"]
+
+
+def test_tag_synonyms_page_through_and_resume(tmp_path, clock):
+    def synonyms_page(path, query):
+        n = int(query["page"])
+        return page([synonym(f"t{n}", "python")], has_more=n < 3)
+
+    api = FakeApi()
+    api.route(lambda p, q: p == "/tags/synonyms", synonyms_page)
+    first = make_collector(api, clock, tmp_path, max_requests=2)
+    assert first.run(["tag_synonyms"]) is False  # budget used up after 2 of 3 pages
+    assert first.state.pages_done["tag_synonyms"] == 2
+
+    resumed = make_collector(
+        api, clock, tmp_path, state=CollectorState.load(tmp_path / "state.json")
+    )
+    assert resumed.run(["tag_synonyms"]) is True
+    assert [q["page"] for _, q in api.calls] == ["1", "2", "3"]  # no page fetched twice
+    assert all(q["sort"] == "creation" and q["order"] == "asc" for _, q in api.calls)
+    assert "tag_synonyms" in resumed.state.pages_exhausted
+    stored = [
+        i["from_tag"]
+        for r in iter_raw(tmp_path / "raw", "tag_synonyms")
+        for i in r["response"]["items"]
+    ]
+    assert stored == ["t1", "t2", "t3"]

@@ -1,4 +1,5 @@
-"""Collection steps: seed -> background -> linked -> originals -> answers -> comments.
+"""Collection steps: seed -> background -> linked -> originals -> answers -> comments,
+plus the site's tag synonym table.
 
 Every step is resumable. After each page or batch the state is saved, so a run stopped by the
 quota, the request budget or Ctrl+C continues from the same place next time. Strategy and
@@ -29,6 +30,7 @@ STEPS = (
     "answers",
     "question_comments",
     "answer_comments",
+    "tag_synonyms",
 )
 
 BATCH_SIZE = 100  # the API accepts at most 100 ids per vectorized request
@@ -148,17 +150,44 @@ class Collector:
         # Seeds are popular questions with hundreds of linked questions each; 100 of them in
         # one request makes the API time out, so this step uses much smaller batches.
         for batch in chunks(pending, self.sample.linked_batch_size):
-            path = f"/questions/{';'.join(map(str, batch))}/linked"
-            for data in self._pages(
-                "questions_linked",
-                path,
-                {"sort": "activity"},
-                self.sample.linked_pages_per_batch,
-                step="linked",
-            ):
-                self._ingest_questions(data["items"])
+            self._linked_windows(batch)
             self.state.linked_done.update(batch)
             self._save()
+
+    def _linked_windows(self, batch: list[int]) -> None:
+        """Fetch every question linked to `batch`, newest first, one creation-date window at a time.
+
+        This endpoint ignores `page`: pages 2, 3... return page 1 again with has_more=true, so
+        before 14/11/2026 a batch got at most 100 linked questions (checked on the live API with
+        sort=activity and sort=creation). `todate` does work, so each request asks for the 100
+        newest questions created before the oldest one seen so far. The window ends one second
+        after that oldest date, so questions created in the same second are not skipped; the
+        overlap is removed by id. A window with nothing new ends the batch.
+        """
+        path = f"/questions/{';'.join(map(str, batch))}/linked"
+        seen: set[int] = set()
+        todate: int | None = None
+        for _ in range(self.sample.linked_pages_per_batch):
+            params: dict[str, Any] = {"sort": "creation", "order": "desc"}
+            if todate is not None:
+                params["todate"] = todate
+            data = self._fetch(
+                "questions_linked",
+                path,
+                {**params, "pagesize": self.pagesize, "filter": self._filter()},
+            )
+            items = data.get("items", [])
+            new = self._ingest_questions(items) - seen
+            seen |= new
+            if not data.get("has_more") or not new:
+                return
+            todate = min(int(q["creation_date"]) for q in items) + 1
+        truncated = self.state.truncated_batches
+        truncated["linked"] = truncated.get("linked", 0) + 1
+        self.state.truncated_ids.setdefault("linked", set()).update(batch)
+        log.warning(
+            "linked: window limit %d reached for %s", self.sample.linked_pages_per_batch, path[:60]
+        )
 
     def step_originals(self) -> None:
         for _ in range(self.sample.original_rounds):
@@ -209,6 +238,21 @@ class Collector:
             self.state.answer_comments_done,
         )
 
+    def step_tag_synonyms(self) -> None:
+        # The whole synonym table of the site (~5,300 rows, ~54 requests on 29/10/2026), so any
+        # spelling of a tag can be mapped to its main tag. Most question tags are main tags
+        # already, but not all: 2.4% of our questions still carry a synonym (e.g. "selenium").
+        # Oldest first keeps pages stable while new synonyms are added; the default API filter
+        # already has every synonym field.
+        self._listing(
+            "tag_synonyms",
+            {"sort": "creation", "order": "asc"},
+            self.sample.tag_synonym_pages,
+            endpoint="tag_synonyms",
+            path="/tags/synonyms",
+            use_filter=False,
+        )
+
     # Helpers -----------------------------------------------------------------------------
 
     def _children(
@@ -232,17 +276,31 @@ class Collector:
             done.update(batch)
             self._save()
 
-    def _listing(self, key: str, params: dict[str, Any], max_pages: int, role: set[int]) -> None:
+    def _listing(
+        self,
+        key: str,
+        params: dict[str, Any],
+        max_pages: int,
+        role: set[int] | None = None,
+        *,
+        endpoint: str = "questions",
+        path: str = "/questions",
+        use_filter: bool = True,
+    ) -> None:
+        """Page through a listing, resuming after the last page done for `key`.
+
+        With `role`, items are questions: they are ingested and their ids added to `role`.
+        """
         start = self.state.pages_done.get(key, 0) + 1
         for page in range(start, max_pages + 1):
             if key in self.state.pages_exhausted:
                 return
-            data = self._fetch(
-                "questions",
-                "/questions",
-                {**params, "page": page, "pagesize": self.pagesize, "filter": self._filter()},
-            )
-            role.update(self._ingest_questions(data["items"]))
+            query = {**params, "page": page, "pagesize": self.pagesize}
+            if use_filter:
+                query["filter"] = self._filter()
+            data = self._fetch(endpoint, path, query)
+            if role is not None:
+                role.update(self._ingest_questions(data["items"]))
             self.state.pages_done[key] = page
             if not data.get("has_more"):
                 self.state.pages_exhausted.add(key)
@@ -340,5 +398,12 @@ class Collector:
         now = self._clock()
         if not force and self._last_save is not None and now - self._last_save < self.save_interval:
             return
-        self.state.save(self.state_path)
+        try:
+            self.state.save(self.state_path)
+        except PermissionError as err:
+            if force:
+                raise
+            # The file stayed locked by another program even after retrying (crashed the run of
+            # 14/11). Keep collecting: the state is in memory and the next save writes all of it.
+            log.warning("could not save state (%s); retrying at the next save", err)
         self._last_save = now

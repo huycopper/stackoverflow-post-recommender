@@ -6,7 +6,7 @@ Hệ thống gợi ý **top-K câu hỏi Stack Overflow liên quan nhất** cho 
 
 > Thêm thông tin từ **comment** có giúp gợi ý tốt hơn so với chỉ dùng **nội dung bài viết** không?
 
-**Trạng thái (24/10/2026):** giai đoạn thu thập dữ liệu. Đã có bộ thu thập qua API. Xem [docs/09_roadmap.md](docs/09_roadmap.md).
+**Trạng thái (14/12/2026):** đã thu thập xong dữ liệu (311.963 câu hỏi, tag `python`, 300 trang seed) và làm sạch còn 310.722 câu, có EDA trong `reports/eda/`. Xem [docs/09_roadmap.md](docs/09_roadmap.md).
 
 ## Đọc gì trước
 
@@ -72,6 +72,7 @@ uv run python -m so_recommender.collect summary --out reports/collect_summary.js
   uv run python -m so_recommender.collect repair
   uv run python -m so_recommender.collect run --steps answers question_comments answer_comments
   ```
+- `repair` cũng đưa lại vào hàng đợi các seed có câu `linked` bị cắt ở 100 câu, do lỗi phân trang trước ngày 14/11/2026 (D16). Sau đó chạy `run` đủ các bước (không có `--steps`) để lấy các câu liên kết còn thiếu, câu gốc, câu trả lời và comment của chúng. Chạy `repair` nhiều lần cũng không sao: seed nào đã được lấy lại thì không bị đưa vào hàng đợi lần nữa.
 - Khi gần hết quota, bị API throttle hoặc bị ngắt (Ctrl+C), chương trình **tự dừng và lưu tiến độ**. Chạy lại đúng lệnh cũ để tiếp tục.
 - Mỗi lúc chỉ được có **một** lần chạy dùng cùng một file state. Nếu đang có lần chạy khác thì lệnh mới dừng ngay, trả mã 3 (khóa nằm ở `data/collect_state.lock`).
 - `--log-file data/logs/x.log` ghi log ra file thay vì ra màn hình.
@@ -79,7 +80,7 @@ uv run python -m so_recommender.collect summary --out reports/collect_summary.js
 
 ### Chạy tự động mỗi ngày (Windows)
 
-Trên máy Huy Copper có một lịch Task Scheduler tên **"SO Recommender - daily collect"**. Lịch này chạy [scripts/collect_daily.ps1](scripts/collect_daily.ps1) lúc **22:00 mỗi ngày**, và chạy bù nếu lúc đó máy đang tắt. **Từ 26/10/2026 lịch đang tắt (Disabled)** vì đã thu thập đủ (D11). Muốn bật lại: `Enable-ScheduledTask -TaskName "SO Recommender - daily collect"`. Log ghi ở `data/logs/collect_YYYYMMDD_HHMM.log`. Mã thoát của script: 0 là đã lấy xong hết, 2 là tạm dừng vì quota (hôm sau chạy tiếp), 3 là đang có lần chạy khác.
+Trên máy Huy Copper có một lịch Task Scheduler tên **"SO Recommender - daily collect"**. Lịch này chạy [scripts/collect_daily.ps1](scripts/collect_daily.ps1) lúc **22:00 mỗi ngày**, và chạy bù nếu lúc đó máy đang tắt. Lịch từng tắt từ 29/10/2026, sau khi thu thập xong 200 trang seed (D14). **Từ 14/11/2026 lịch bật lại (D16)**, từ 16/11 đang lấy tới 300 trang seed. Muốn bật lại sau khi đã tắt: `Enable-ScheduledTask -TaskName "SO Recommender - daily collect"`. Log ghi ở `data/logs/collect_YYYYMMDD_HHMM.log`. Mã thoát của script: 0 là đã lấy xong hết, 2 là tạm dừng vì quota (hôm sau chạy tiếp), 3 là đang có lần chạy khác.
 
 ```powershell
 Get-ScheduledTask -TaskName "SO Recommender - daily collect" | Get-ScheduledTaskInfo   # lần chạy gần nhất / tiếp theo
@@ -99,11 +100,11 @@ uv run python -m so_recommender.explore flatten   # data/raw -> data/flat/*.parq
 uv run python -m so_recommender.explore excel     # data/flat -> data/exports/explore_<ngày>.xlsx
 ```
 
-- **`data/flat/`** có 4 bảng Parquet: `questions`, `answers`, `comments`, `duplicate_pairs`. Mỗi bản ghi chỉ giữ một lần, theo lần xuất hiện đầu tiên trong raw.
+- **`data/flat/`** có 5 bảng Parquet: `questions`, `answers`, `comments`, `duplicate_pairs` và `tag_synonyms` (bảng tag đồng nghĩa `from_tag → to_tag` của Stack Overflow). Mỗi bản ghi chỉ giữ một lần, là bản mới nhất trong raw (theo `fetched_at`).
   - Đọc bằng pandas: `pd.read_parquet("data/flat/comments.parquet")`.
   - Nạp được vào Postgres, DuckDB hoặc Spark.
   - Đây là bản phẳng để khám phá, **không phải** data contract. Định dạng có thể đổi.
 - **File Excel** có:
   - Thống kê trên **toàn bộ** dữ liệu: số comment và số câu trả lời trên mỗi câu hỏi, độ dài, dấu hiệu chất lượng, comment lộ đáp án, năm đăng, tag, kích thước nhóm trùng.
   - Các mẫu ngẫu nhiên để đọc: cặp trùng đặt cạnh câu gốc, comment lộ đáp án, comment bình thường, câu hỏi. Mẫu dùng seed cố định (`--seed 42`) nên xuất lại vẫn ra đúng mẫu đó.
-- `data/` không có trong git. Muốn chia sẻ cho người khác thì nén `data/flat/` hoặc gửi file Excel qua Drive.
+- `data/` không có trong git. Dữ liệu gửi cho bên làm sạch là file zip của `data/raw/`, gửi qua Drive (D15). File Excel gửi kèm để xem nhanh.
