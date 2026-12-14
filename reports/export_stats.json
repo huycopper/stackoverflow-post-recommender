@@ -1,9 +1,9 @@
 {
-  "documents": 93399,
-  "documents_with_comments": 67741,
+  "documents": 310722,
+  "documents_with_comments": 225477,
   "files": {
-    "data/clean/documents.json": 96.4,
-    "data/clean/documents.parquet": 51.6
+    "data/clean/documents.json": 315.6,
+    "data/clean/documents.parquet": 168.9
   },
   "file_size_unit": "MB"
 }

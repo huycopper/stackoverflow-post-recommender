@@ -35,7 +35,7 @@ Câu trả lời có `<h2>`, `<a href=...>` và khối code xen giữa chữ. Ng
 - Xóa khung "Possible Duplicate: [link]" mà Stack Overflow tự chèn ở đầu body câu hỏi bị đóng vì trùng (trước khoảng 2013). Chỉ xóa khung ở đầu body; câu người hỏi tự viết về câu trùng thì giữ. Cờ `DUPLICATE_BANNER_REMOVED` ở `body_text`.
 - Comment chỉ có link sang câu hỏi khác (sau khi thay chỉ còn `[link]`, dấu câu, ký hiệu và khoảng trắng) bị **loại** ở bước chuẩn hóa với lý do `ONLY_LINK`, giống comment rỗng.
 - Bỏ cặp ký tự vô hình (U+200C U+200B) mà Stack Overflow chèn vào giữa từ dài trong comment để xuống dòng; có ở 4.881 comment. Body câu hỏi và câu trả lời giữ nguyên, vì vài câu có thể đang hỏi chính về ký tự vô hình.
-- **Lý do:** nếu giữ lại, model `C+Cm` sẽ "nhìn thấy đáp án" và kết luận về vai trò của comment sẽ sai. Đo ngày 12/11/2026: 50.910 comment (8,1%) có link kiểu này, trong đó 2.520 comment dưới 2.306 câu trùng trỏ thẳng tới câu gốc của nó. Ví dụ thật: `data/exports/comment_links_review_20261112.xlsx`.
+- **Lý do:** nếu giữ lại, model `C+Cm` sẽ "nhìn thấy đáp án" và kết luận về vai trò của comment sẽ sai. Đo ngày 12/11/2026: 50.910 comment (8,1%) có link kiểu này, trong đó 2.520 comment dưới 2.306 câu trùng trỏ thẳng tới câu gốc của nó. Ví dụ thật: `data/exports/comment_links_review_20261112.xlsx`. Trên bản 300 trang seed (21/11/2026): 188.628 comment có link kiểu này được thay bằng `[link]`, 7.848 comment chỉ có link bị loại; 7.027 trên 68.265 câu trùng (10,3%, tính cả `exact duplicate` từ 25/11/2026) có comment trỏ thẳng tới câu gốc (`reports/eda/link_leak.json`).
 - **Số liệu:** số comment bị loại theo từng mẫu.
 
 ### 3. Ghép dữ liệu từ nhiều endpoint (data integration, bài L3)
@@ -50,19 +50,20 @@ Câu trả lời có `<h2>`, `<a href=...>` và khối code xen giữa chữ. Ng
 
 Code ở `clean/steps/quality.py`, ngưỡng ở mục `[quality]` và `[low_info_comments]` của `config/clean.toml`. Lý do chọn từng ngưỡng ghi ở [decisions.md](decisions.md), D14. Ví dụ thật quanh từng ngưỡng xem bằng file Excel `data/exports/quality_review_20261112.xlsx`.
 
-| Luật | Xử lý | Lần chạy 12/11/2026 |
+| Luật | Xử lý | Lần chạy 21/11/2026 (bản 300 trang seed) |
 |---|---|---:|
-| Câu hỏi có `score <= -5` | Loại (`SCORE_TOO_LOW`) | 286 |
+| Câu hỏi có `score <= -5` | Loại (`SCORE_TOO_LOW`) | 1.208 |
 | Ngôn ngữ (câu có chữ không phải Latin) | **Không lọc**. Đọc mẫu thì đều là câu tiếng Anh dùng chữ nước ngoài làm ví dụ, xem D14 | 0 |
-| Câu hỏi trùng y hệt tiêu đề, chữ và code với câu khác | Giữ một bản, loại các bản còn lại (`DUPLICATE_TEXT`). Bản được giữ: bị đóng vì trùng, rồi nhiều câu trả lời hơn, rồi điểm cao hơn, rồi mới hơn (D14) | 19 |
-| Comment trùng nội dung trong cùng một bài | Loại bản sau (`DUPLICATE_IN_POST`) | 72 |
-| Câu hỏi bị đóng vì lý do khác "trùng" | Chỉ gắn cờ ở `closed_reason` (`CLOSED_NOT_AS_DUPLICATE`) | 1.517 |
+| Câu hỏi trùng y hệt tiêu đề, chữ và code với câu khác | Giữ một bản, loại các bản còn lại (`DUPLICATE_TEXT`). Bản được giữ: bị đóng vì trùng, rồi nhiều câu trả lời hơn, rồi điểm cao hơn, rồi mới hơn (D14) | 32 |
+| Comment trùng nội dung trong cùng một bài | Loại bản sau (`DUPLICATE_IN_POST`) | 369 |
+| Câu hỏi bị đóng vì lý do khác "trùng" | Chỉ gắn cờ ở `closed_reason` (`CLOSED_NOT_AS_DUPLICATE`) | 5.161 |
 | Body ngắn, chỉ có code | **Không lọc theo độ dài**, chỉ gắn cờ `CODE_ONLY`, `SHORT_TEXT` (D14) | |
 | Người đăng đã xóa tài khoản | Chỉ gắn cờ (đã có từ bước chuẩn hóa) | |
 | Comment ≤ 2 từ; hoặc comment ≤ 20 từ khớp mẫu "please edit/provide…", "welcome to Stack Overflow", "what have you tried", "minimal example"; hoặc câu mẫu tự sinh của hàng đợi duyệt bài ("Your answer could be improved…", "As it's currently written, your answer is unclear…") | Chỉ gắn cờ `is_low_info`, lý do ở `low_info_reasons` | xem `low_info_comments` trong `cleaning_stats.json` |
 | Comment tự sinh "This question is similar to: [link]…" (bản mới của "Possible duplicate of…") | **Loại** ở bước 2 (lộ đáp án) | |
 
-- Loại câu hỏi thì câu trả lời và comment của nó cũng bị loại ở bước "mồ côi" (lần chạy 12/11: 544 câu trả lời, 1.743 comment).
+- Loại câu hỏi thì câu trả lời và comment của nó cũng bị loại ở bước "mồ côi" (lần chạy 21/11: 2.221 câu trả lời, 7.280 comment; lần chạy 12/11 trên bản 100 trang: 544 câu trả lời, 1.743 comment).
+- **Kiểm tra lại ngưỡng điểm trên bản 300 trang (21/11/2026):** `score_profile` giữ cùng dạng như bản 100 trang. Tỉ lệ câu bị đóng vì lý do khác tăng đều khi điểm giảm (1,1% ở nhóm ≥ 0; 4,3% ở −1; 14,4% ở −4; 18,7% ở −5; 26,0% ở ≤ −7), tỉ lệ câu đóng vì trùng gần như không đổi (39–45% từ −1 trở xuống). Vẫn không có điểm gãy tự nhiên, nên giữ ngưỡng −5 (D14).
 - **Khi có thêm dữ liệu:** chạy lại pipeline rồi xem `score_profile` trong `reports/cleaning_stats.json`. Bảng này tính **trước** khi lọc, một dòng cho mỗi mức điểm (−1 đến −6, "≤ −7", "≥ 0"), với tỉ lệ câu bị đóng vì trùng, đóng vì lý do khác và không có code; dòng nào bị loại có `dropped = true`. Xem lại ngưỡng nếu tỉ lệ thay đổi nhiều (biểu đồ: `fig11_score_profile.png`).
 - **Số liệu:** số bài bị loại theo từng lý do nằm ở bước `quality` và `repeats` trong `cleaning_stats.json`.
 

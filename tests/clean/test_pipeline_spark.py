@@ -296,7 +296,8 @@ def test_documents_parquet_holds_the_same_rows_as_the_json(cleaned):
 
 def test_config_rules_and_tags_normalize():
     cfg = load_config(CONFIG)
-    assert cfg.closed_reasons == ["Duplicate"] and "possible duplicate" in cfg.leak_patterns
+    assert cfg.closed_reasons == ["Duplicate", "exact duplicate"]
+    assert "possible duplicate" in cfg.leak_patterns
     assert STACK_OVERFLOW_START == datetime(2008, 7, 1, tzinfo=UTC).timestamp()
     assert normalize_tags([" Python", "python", "py3"], {"py3": "python-3.x"}) == {
         "tags": ["python", "python-3.x"],

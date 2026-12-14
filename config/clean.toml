@@ -52,5 +52,5 @@ low_info_pattern_max_words = 20
 
 [duplicates]
 # Questions closed for these reasons get is_closed_duplicate = true. "exact duplicate" is the
-# old name of the same thing (closed around 2013), not counted for now.
-closed_reasons = ["Duplicate"]
+# old name of the same thing (closed until about 2013); counted since 25/11/2026 (D14).
+closed_reasons = ["Duplicate", "exact duplicate"]

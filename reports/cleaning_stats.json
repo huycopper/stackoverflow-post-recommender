@@ -1,16 +1,16 @@
 {
-  "started_at": "2026-11-16T08:57:19+00:00",
-  "finished_at": "2026-11-16T09:00:45+00:00",
-  "seconds": 206.5,
+  "started_at": "2026-11-25T03:55:48+00:00",
+  "finished_at": "2026-11-25T04:06:51+00:00",
+  "seconds": 663.6,
   "steps": [
     {
       "entity": "question",
       "step": "dedup",
-      "rows_in": 272442,
-      "rows_out": 93704,
-      "rows_removed": 178738,
+      "rows_in": 641027,
+      "rows_out": 311963,
+      "rows_removed": 329064,
       "reasons": {
-        "DUPLICATE_COPY": 178738,
+        "DUPLICATE_COPY": 329064,
         "MISSING_ID": 0
       },
       "note": "one row per id, the copy with the latest fetched_at"
@@ -18,20 +18,22 @@
     {
       "entity": "question",
       "step": "normalize",
-      "rows_in": 93704,
-      "rows_out": 93704,
-      "rows_removed": 0,
-      "reasons": {},
+      "rows_in": 311963,
+      "rows_out": 311962,
+      "rows_removed": 1,
+      "reasons": {
+        "body_text": 1
+      },
       "note": "reasons = target fields with a REJECTED check (a row can have several)"
     },
     {
       "entity": "answer",
       "step": "dedup",
-      "rows_in": 257960,
-      "rows_out": 257960,
-      "rows_removed": 0,
+      "rows_in": 664072,
+      "rows_out": 664067,
+      "rows_removed": 5,
       "reasons": {
-        "DUPLICATE_COPY": 0,
+        "DUPLICATE_COPY": 5,
         "MISSING_ID": 0
       },
       "note": "one row per id, the copy with the latest fetched_at"
@@ -39,8 +41,8 @@
     {
       "entity": "answer",
       "step": "normalize",
-      "rows_in": 257960,
-      "rows_out": 257960,
+      "rows_in": 664067,
+      "rows_out": 664067,
       "rows_removed": 0,
       "reasons": {},
       "note": "reasons = target fields with a REJECTED check (a row can have several)"
@@ -48,11 +50,11 @@
     {
       "entity": "comment",
       "step": "dedup",
-      "rows_in": 647483,
-      "rows_out": 647383,
-      "rows_removed": 100,
+      "rows_in": 1779551,
+      "rows_out": 1776601,
+      "rows_removed": 2950,
       "reasons": {
-        "DUPLICATE_COPY": 100,
+        "DUPLICATE_COPY": 2950,
         "MISSING_ID": 0
       },
       "note": "one row per id, the copy with the latest fetched_at"
@@ -60,25 +62,33 @@
     {
       "entity": "comment",
       "step": "normalize",
-      "rows_in": 647383,
-      "rows_out": 644925,
-      "rows_removed": 2458,
+      "rows_in": 1776601,
+      "rows_out": 1768753,
+      "rows_removed": 7848,
       "reasons": {
-        "text": 2458
+        "text": 7848
       },
       "note": "reasons = target fields with a REJECTED check (a row can have several)"
     },
     {
       "entity": "question",
       "step": "quality",
-      "rows_in": 93704,
-      "rows_out": 93399,
-      "rows_removed": 305,
+      "rows_in": 311962,
+      "rows_out": 310722,
+      "rows_removed": 1240,
       "reasons": {
-        "SCORE_TOO_LOW": 286,
-        "DUPLICATE_TEXT": 19
+        "SCORE_TOO_LOW": 1208,
+        "DUPLICATE_TEXT": 32
       },
       "examples": [
+        {
+          "question_id": 35874973,
+          "title": "'NameError' in Python Program",
+          "score": -5,
+          "reasons": [
+            "SCORE_TOO_LOW"
+          ]
+        },
         {
           "question_id": 42890954,
           "title": "+= and -= expressions in Python (?)",
@@ -88,17 +98,9 @@
           ]
         },
         {
-          "question_id": 79500975,
-          "title": "Finding coprime numbers",
+          "question_id": 40088055,
+          "title": "BeautifulSoup errors",
           "score": -7,
-          "reasons": [
-            "SCORE_TOO_LOW"
-          ]
-        },
-        {
-          "question_id": 74334552,
-          "title": "How can do time minus with python?",
-          "score": -6,
           "reasons": [
             "SCORE_TOO_LOW"
           ]
@@ -109,25 +111,25 @@
     {
       "entity": "answer",
       "step": "orphans",
-      "rows_in": 257960,
-      "rows_out": 257436,
-      "rows_removed": 524,
+      "rows_in": 664067,
+      "rows_out": 661846,
+      "rows_removed": 2221,
       "reasons": {
-        "QUESTION_NOT_IN_CLEAN": 524
+        "QUESTION_NOT_IN_CLEAN": 2221
       }
     },
     {
       "entity": "comment",
       "step": "leaky_comments",
-      "rows_in": 644925,
-      "rows_out": 629473,
-      "rows_removed": 15452,
+      "rows_in": 1768753,
+      "rows_out": 1722036,
+      "rows_removed": 46717,
       "reasons": {
-        "does this answer your question": 8765,
-        "duplicate of": 5900,
-        "possible duplicate": 5021,
-        "this question is similar to": 387,
-        "already has an answer": 33
+        "duplicate of": 24314,
+        "possible duplicate": 21734,
+        "does this answer your question": 20429,
+        "this question is similar to": 579,
+        "already has an answer": 109
       },
       "examples": [
         {
@@ -139,18 +141,17 @@
           ]
         },
         {
-          "comment_id": 3164433,
+          "comment_id": 1379868,
           "post_type": "question",
-          "body": "possible duplicate of <a href=\"http://stackoverflow.com/questions/2982023/writing-header-in-csv-python-with-dictwriter\">writing header in csv python with DictWriter</a>",
+          "body": "Duplicate of this, also: <a href=\"http://stackoverflow.com/questions/1077015/python-list-comprehensions-compressing-a-list-of-lists\" title=\"python list comprehensions compressing a list of lists\">stackoverflow.com/questions/1077015/&hellip;</a>",
           "patterns": [
-            "possible duplicate",
             "duplicate of"
           ]
         },
         {
-          "comment_id": 4045825,
+          "comment_id": 2699252,
           "post_type": "question",
-          "body": "Possible duplicate of: <a href=\"http://stackoverflow.com/q/733454/64633\">Best way to format integer as string with leading zeros?</a>",
+          "body": "possible duplicate of <a href=\"http://stackoverflow.com/questions/375913/what-can-i-use-to-profile-c-code-in-linux\" title=\"what can i use to profile c code in linux\">stackoverflow.com/questions/375913/&hellip;</a>",
           "patterns": [
             "possible duplicate",
             "duplicate of"
@@ -162,69 +163,76 @@
     {
       "entity": "comment",
       "step": "repeats",
-      "rows_in": 629473,
-      "rows_out": 629326,
-      "rows_removed": 147,
+      "rows_in": 1722036,
+      "rows_out": 1721667,
+      "rows_removed": 369,
       "reasons": {
-        "DUPLICATE_IN_POST": 147
+        "DUPLICATE_IN_POST": 369
       },
       "note": "same text twice in one post: the comment with the smallest id is kept"
     },
     {
       "entity": "comment",
       "step": "orphans",
-      "rows_in": 629326,
-      "rows_out": 627669,
-      "rows_removed": 1657,
+      "rows_in": 1721667,
+      "rows_out": 1714387,
+      "rows_removed": 7280,
       "reasons": {
-        "POST_NOT_IN_CLEAN": 1657
+        "POST_NOT_IN_CLEAN": 7280
       }
     }
   ],
   "field_issues": {
     "question": {
       "body_text": {
-        "SO_LINK_REPLACED": 13565,
-        "SHORT_TEXT": 113,
-        "CODE_ONLY": 105,
-        "DUPLICATE_BANNER_REMOVED": 80
+        "SO_LINK_REPLACED": 43735,
+        "DUPLICATE_BANNER_REMOVED": 1207,
+        "CODE_ONLY": 373,
+        "SHORT_TEXT": 331,
+        "REQUIRED_VALUE_MISSING": 1
       },
       "closed_reason": {
-        "CLOSED_NOT_AS_DUPLICATE": 1517
+        "CLOSED_NOT_AS_DUPLICATE": 5161
       },
       "owner_user_type": {
-        "VALUE_DOES_NOT_EXIST": 2230
+        "VALUE_DOES_NOT_EXIST": 7660
       },
       "tags": {
-        "TAG_SYNONYM_REPLACED": 2290
+        "TAG_SYNONYM_REPLACED": 8380
       },
       "title": {
-        "HTML_ENTITY_DECODED": 11845
+        "HTML_ENTITY_DECODED": 36399
       }
     },
     "answer": {
       "body_text": {
-        "SO_LINK_REPLACED": 32936,
-        "SHORT_TEXT": 10966,
-        "CODE_ONLY": 5617
+        "SO_LINK_REPLACED": 94402,
+        "SHORT_TEXT": 29050,
+        "CODE_ONLY": 13261
       },
       "owner_user_type": {
-        "VALUE_DOES_NOT_EXIST": 3472
+        "VALUE_DOES_NOT_EXIST": 9278
       }
     },
     "comment": {
       "owner_user_type": {
-        "VALUE_DOES_NOT_EXIST": 11169
+        "VALUE_DOES_NOT_EXIST": 32854
       },
       "text": {
-        "SO_LINK_REPLACED": 65561,
-        "ONLY_LINK": 2458
+        "SO_LINK_REPLACED": 188628,
+        "ONLY_LINK": 7848
       }
     }
   },
   "tag_synonyms_loaded": 5332,
   "examples": {
     "html_body": [
+      {
+        "question_id": 1829,
+        "before": "<p>I've got a menu in Python. That part was easy. I'm using <code>raw_input()</code> to get the selection from the user. </p>\n\n<p>The problem is that <code>raw_input</code> (and input) require the user to press <kbd>Enter</kbd> after they make a selection. Is there any way to make the program act im…",
+        "after_text": "I've got a menu in Python. That part was easy. I'm using raw_input() to get the selection from the user.\nThe problem is that raw_input (and input) require the user to press Enter after they make a selection. Is there any way to make the program act immediately upon a keystroke? Here's what I've got …",
+        "after_code_blocks": 2
+      },
       {
         "question_id": 19339,
         "before": "<p>I have a list of 2-item tuples and I'd like to convert them to 2 lists where the first contains the first item in each tuple and the second list holds the second item.</p>\n<p><strong>For example:</strong></p>\n<pre><code>original = [('a', 1), ('b', 2), ('c', 3), ('d', 4)]\n# and I want to become...…",
@@ -236,12 +244,6 @@
         "before": "<p>I need to find out how to format numbers as strings. My code is here:</p>\n\n<pre><code>return str(hours)+\":\"+str(minutes)+\":\"+str(seconds)+\" \"+ampm\n</code></pre>\n\n<p>Hours and minutes are integers, and seconds is a float.  the str() function will convert all of these numbers to the tenths (0.1) pl…",
         "after_text": "I need to find out how to format numbers as strings. My code is here:\nHours and minutes are integers, and seconds is a float. the str() function will convert all of these numbers to the tenths (0.1) place. So instead of my string outputting \"5:30:59.07 pm\", it would display something like \"5.0:30.0:…",
         "after_code_blocks": 1
-      },
-      {
-        "question_id": 38601,
-        "before": "<p>How can I use the nifty JavaScript date and time widgets that the default admin uses with my custom view?</p>\n\n<p>I have looked through <a href=\"https://docs.djangoproject.com/en/dev/topics/forms/\" rel=\"noreferrer\">the Django forms documentation</a>, and it briefly mentions django.contrib.admin.w…",
-        "after_text": "How can I use the nifty JavaScript date and time widgets that the default admin uses with my custom view?\nI have looked through the Django forms documentation, and it briefly mentions django.contrib.admin.widgets, but I don't know how to use it?\nHere is my template that I want it applied on.\nAlso, I…",
-        "after_code_blocks": 2
       }
     ],
     "title_entities": [
@@ -277,32 +279,25 @@
         ]
       },
       {
-        "question_id": 1842414,
+        "question_id": 327252,
         "before": [
-          "python",
-          "built-in",
-          "dir"
+          "selenium"
         ],
         "after": [
-          "python",
-          "built-in",
-          "directory"
+          "selenium-webdriver"
         ]
       },
       {
-        "question_id": 4143502,
+        "question_id": 457215,
         "before": [
           "python",
-          "matplotlib",
-          "geometry",
-          "scatter-plot",
-          "scatter"
+          "sequences",
+          "list-comprehension"
         ],
         "after": [
           "python",
-          "matplotlib",
-          "geometry",
-          "scatter-plot"
+          "sequence",
+          "list-comprehension"
         ]
       }
     ]
@@ -312,92 +307,92 @@
       {
         "score_group": ">= 0",
         "dropped": false,
-        "questions": 84749,
-        "closed_duplicate_share": 0.1952,
-        "closed_other_share": 0.0112,
-        "no_code_share": 0.1793
+        "questions": 280295,
+        "closed_duplicate_share": 0.2005,
+        "closed_other_share": 0.0109,
+        "no_code_share": 0.1686
       },
       {
         "score_group": "-1",
         "dropped": false,
-        "questions": 5286,
-        "closed_duplicate_share": 0.3965,
-        "closed_other_share": 0.0403,
-        "no_code_share": 0.1665
+        "questions": 18202,
+        "closed_duplicate_share": 0.3852,
+        "closed_other_share": 0.043,
+        "no_code_share": 0.1569
       },
       {
         "score_group": "-2",
         "dropped": false,
-        "questions": 2026,
-        "closed_duplicate_share": 0.4324,
-        "closed_other_share": 0.0696,
-        "no_code_share": 0.2083
+        "questions": 7346,
+        "closed_duplicate_share": 0.405,
+        "closed_other_share": 0.0717,
+        "no_code_share": 0.1917
       },
       {
         "score_group": "-3",
         "dropped": false,
-        "questions": 955,
-        "closed_duplicate_share": 0.4513,
-        "closed_other_share": 0.1026,
-        "no_code_share": 0.1895
+        "questions": 3371,
+        "closed_duplicate_share": 0.4284,
+        "closed_other_share": 0.0973,
+        "no_code_share": 0.1949
       },
       {
         "score_group": "-4",
         "dropped": false,
-        "questions": 402,
-        "closed_duplicate_share": 0.4129,
-        "closed_other_share": 0.1343,
-        "no_code_share": 0.1692
+        "questions": 1540,
+        "closed_duplicate_share": 0.4123,
+        "closed_other_share": 0.1442,
+        "no_code_share": 0.2013
       },
       {
         "score_group": "-5",
         "dropped": true,
-        "questions": 142,
-        "closed_duplicate_share": 0.4366,
-        "closed_other_share": 0.1972,
-        "no_code_share": 0.1831
+        "questions": 630,
+        "closed_duplicate_share": 0.4095,
+        "closed_other_share": 0.1873,
+        "no_code_share": 0.2016
       },
       {
         "score_group": "-6",
         "dropped": true,
-        "questions": 73,
-        "closed_duplicate_share": 0.4384,
-        "closed_other_share": 0.1233,
-        "no_code_share": 0.3151
+        "questions": 309,
+        "closed_duplicate_share": 0.3916,
+        "closed_other_share": 0.1974,
+        "no_code_share": 0.2654
       },
       {
         "score_group": "<= -7",
         "dropped": true,
-        "questions": 71,
-        "closed_duplicate_share": 0.4366,
-        "closed_other_share": 0.338,
-        "no_code_share": 0.2676
+        "questions": 269,
+        "closed_duplicate_share": 0.4498,
+        "closed_other_share": 0.2602,
+        "no_code_share": 0.2268
       }
     ],
     "note": "before the quality filter; groups with dropped = true are removed (D14)"
   },
   "comment_count_mismatch": {
-    "api_more_than_kept": 16885,
-    "api_less_than_kept": 3,
+    "api_more_than_kept": 50573,
+    "api_less_than_kept": 9,
     "note": "kept = question comments after leak and orphan filters"
   },
   "low_info_comments": {
-    "flagged": 13478,
-    "of": 627669,
+    "flagged": 39601,
+    "of": 1714387,
     "by_reason": {
-      "minimal example": 522,
-      "asks for details": 5386,
-      "what have you tried": 309,
-      "welcome": 156,
-      "SHORT": 6187,
-      "answer is unclear": 453,
-      "answer could be improved": 734
+      "minimal example": 1734,
+      "asks for details": 17253,
+      "what have you tried": 1052,
+      "welcome": 474,
+      "SHORT": 17838,
+      "answer is unclear": 812,
+      "answer could be improved": 1344
     },
     "note": "kept in comments.parquet with is_low_info = true; a comment can match several"
   },
   "outputs": {
-    "questions": 93399,
-    "answers": 257436,
-    "comments": 627669
+    "questions": 310722,
+    "answers": 661846,
+    "comments": 1714387
   }
 }

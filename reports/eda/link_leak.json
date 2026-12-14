@@ -1,0 +1,27 @@
+{
+  "duplicates": 68265,
+  "duplicates_with_leak": 7027,
+  "comments_pointing_to_original": 7513,
+  "examples": [
+    {
+      "raw": "@Yes. typically you need to reset the bounding box each time the frame is updated. Something like: <code>self.frame.bind(&quot;&lt;Configure&gt;&quot;, self.update_scroll_region)</code> for your bind and then in the function <code>update_scroll_region</code> you would do <code>self.canvas.configure(",
+      "clean": "@Yes. typically you need to reset the bounding box each time the frame is updated. Something like: self.frame.bind(\"<Configure>\", self.update_scroll_region) for your bind and then in the function update_scroll_region you would do self.canvas.configure(scrollregion=self.canvas.bbox(\"all\")). Take a lo"
+    },
+    {
+      "raw": "Welcome to SO. Please take the time to read <a href=\"https://stackoverflow.com/questions/how-to-ask\">How to Ask</a> and <a href=\"https://stackoverflow.com/help/minimal-reproducible-example\">minimal reproducible example</a>. It will help you craft solid questions that will hopefully get useful answer",
+      "clean": "Welcome to SO. Please take the time to read How to Ask and minimal reproducible example. It will help you craft solid questions that will hopefully get useful answers. Not sure if this SO answer helps: [link] Good luck!"
+    },
+    {
+      "raw": "@wjandrea nope it is described in most voted answer <a href=\"https://stackoverflow.com/a/23294659/9877065\">stackoverflow.com/a/23294659/9877065</a> in the Encapsulating it All in a Function paragraph",
+      "clean": "@wjandrea nope it is described in most voted answer [link] in the Encapsulating it All in a Function paragraph"
+    },
+    {
+      "raw": "Check out <a href=\"https://stackoverflow.com/a/14994380\">stackoverflow.com/a/14994380</a> and <a href=\"https://docs.python.org/3/library/datetime.html#datetime.date.strftime\" rel=\"nofollow noreferrer\">docs.python.org/3/library/datetime.html#datetime.date.strfti&zwnj;&#8203;me</a>",
+      "clean": "Check out [link] and docs.python.org/3/library/datetime.html#datetime.date.strftime"
+    },
+    {
+      "raw": "Someday someone will explain to me why people find the implementation details about when immutable objects are reused so fascinating.  (And many people seem to.)  Anyway, <a href=\"http://stackoverflow.com/a/15172182/487339\">this answer</a> seems to get into some of the CPython guts, although I&#39;m",
+      "clean": "Someday someone will explain to me why people find the implementation details about when immutable objects are reused so fascinating. (And many people seem to.) Anyway, [link] seems to get into some of the CPython guts, although I'm far too lazy to verify the details myself."
+    }
+  ]
+}

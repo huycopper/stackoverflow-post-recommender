@@ -50,11 +50,12 @@ def analyse(
     comments = pd.read_parquet(clean_dir / "comments.parquet")
     answers = pd.read_parquet(clean_dir / "answers.parquet", columns=["answer_id", "question_id"])
     questions = pd.read_parquet(
-        clean_dir / "questions.parquet", columns=["question_id", "closed_reason", "link"]
+        clean_dir / "questions.parquet", columns=["question_id", "is_closed_duplicate", "link"]
     )
     question_of_answer = dict(zip(answers["answer_id"], answers["question_id"], strict=True))
+    # The cleaning decides what counts as a duplicate ([duplicates] in config/clean.toml).
     is_duplicate = dict(
-        zip(questions["question_id"], questions["closed_reason"] == "Duplicate", strict=True)
+        zip(questions["question_id"], questions["is_closed_duplicate"], strict=True)
     )
 
     originals: dict[int, set[int]] = {}
