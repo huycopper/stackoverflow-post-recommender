@@ -4,7 +4,7 @@ Order: tag synonyms -> per entity (load, dedup, normalize) -> question quality r
 whose question is gone -> leaky comments -> repeated comments -> comments whose post is gone ->
 recount answers/comments -> write everything.
 
-This stage only cleans: no duplicate mapping and no train/val/test split (decisions.md, D13).
+This stage only cleans: no duplicate mapping and no train/val/test split (decisions.md, D17).
 """
 
 from __future__ import annotations
@@ -186,7 +186,7 @@ def run(cfg: CleanConfig, spark: SparkSession) -> dict[str, Any]:
     # taken before the filter so the threshold can be checked again when more data is collected.
     stats.extra["score_profile"] = {
         "groups": score_profile(questions, cfg.quality["min_question_score"], DUPLICATE_REASONS),
-        "note": "before the quality filter; groups with dropped = true are removed (D14)",
+        "note": "before the quality filter; groups with dropped = true are removed (D18)",
     }
     questions = flag_question_quality(questions, cfg.quality).persist(CACHE)
     bad_questions = questions.filter(F.size("quality_rejects") > 0)

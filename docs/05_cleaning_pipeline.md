@@ -2,7 +2,7 @@
 
 Bước này chiếm khoảng **20% điểm**. Nếu dữ liệu sạch sẵn mà không có bước làm sạch, nhóm bị trừ ([02](02_course_requirements.md)). Vì vậy mỗi bước đều phải **có lý do, có số liệu và có ví dụ trước/sau** để đưa vào báo cáo.
 
-Input: `data/raw/`. Output: các bảng trong [04_data_contract.md](04_data_contract.md). Bước này không tạo cặp trùng, không gom nhóm trùng và không chia train/val/test ([decisions.md](decisions.md), D13).
+Input: `data/raw/`. Output: các bảng trong [04_data_contract.md](04_data_contract.md). Bước này không tạo cặp trùng, không gom nhóm trùng và không chia train/val/test ([decisions.md](decisions.md), D17).
 
 ## Ví dụ dữ liệu thô từ API
 
@@ -48,22 +48,22 @@ Câu trả lời có `<h2>`, `<a href=...>` và khối code xen giữa chữ. Ng
 
 ### 4. Lọc bài kém chất lượng
 
-Code ở `clean/steps/quality.py`, ngưỡng ở mục `[quality]` và `[low_info_comments]` của `config/clean.toml`. Lý do chọn từng ngưỡng ghi ở [decisions.md](decisions.md), D14. Ví dụ thật quanh từng ngưỡng xem bằng file Excel `data/exports/quality_review_20261112.xlsx`.
+Code ở `clean/steps/quality.py`, ngưỡng ở mục `[quality]` và `[low_info_comments]` của `config/clean.toml`. Lý do chọn từng ngưỡng ghi ở [decisions.md](decisions.md), D18. Ví dụ thật quanh từng ngưỡng xem bằng file Excel `data/exports/quality_review_20261112.xlsx`.
 
 | Luật | Xử lý | Lần chạy 21/11/2026 (bản 300 trang seed) |
 |---|---|---:|
 | Câu hỏi có `score <= -5` | Loại (`SCORE_TOO_LOW`) | 1.208 |
-| Ngôn ngữ (câu có chữ không phải Latin) | **Không lọc**. Đọc mẫu thì đều là câu tiếng Anh dùng chữ nước ngoài làm ví dụ, xem D14 | 0 |
-| Câu hỏi trùng y hệt tiêu đề, chữ và code với câu khác | Giữ một bản, loại các bản còn lại (`DUPLICATE_TEXT`). Bản được giữ: bị đóng vì trùng, rồi nhiều câu trả lời hơn, rồi điểm cao hơn, rồi mới hơn (D14) | 32 |
+| Ngôn ngữ (câu có chữ không phải Latin) | **Không lọc**. Đọc mẫu thì đều là câu tiếng Anh dùng chữ nước ngoài làm ví dụ, xem D18 | 0 |
+| Câu hỏi trùng y hệt tiêu đề, chữ và code với câu khác | Giữ một bản, loại các bản còn lại (`DUPLICATE_TEXT`). Bản được giữ: bị đóng vì trùng, rồi nhiều câu trả lời hơn, rồi điểm cao hơn, rồi mới hơn (D18) | 32 |
 | Comment trùng nội dung trong cùng một bài | Loại bản sau (`DUPLICATE_IN_POST`) | 369 |
 | Câu hỏi bị đóng vì lý do khác "trùng" | Chỉ gắn cờ ở `closed_reason` (`CLOSED_NOT_AS_DUPLICATE`) | 5.161 |
-| Body ngắn, chỉ có code | **Không lọc theo độ dài**, chỉ gắn cờ `CODE_ONLY`, `SHORT_TEXT` (D14) | |
+| Body ngắn, chỉ có code | **Không lọc theo độ dài**, chỉ gắn cờ `CODE_ONLY`, `SHORT_TEXT` (D18) | |
 | Người đăng đã xóa tài khoản | Chỉ gắn cờ (đã có từ bước chuẩn hóa) | |
 | Comment ≤ 2 từ; hoặc comment ≤ 20 từ khớp mẫu "please edit/provide…", "welcome to Stack Overflow", "what have you tried", "minimal example"; hoặc câu mẫu tự sinh của hàng đợi duyệt bài ("Your answer could be improved…", "As it's currently written, your answer is unclear…") | Chỉ gắn cờ `is_low_info`, lý do ở `low_info_reasons` | xem `low_info_comments` trong `cleaning_stats.json` |
 | Comment tự sinh "This question is similar to: [link]…" (bản mới của "Possible duplicate of…") | **Loại** ở bước 2 (lộ đáp án) | |
 
 - Loại câu hỏi thì câu trả lời và comment của nó cũng bị loại ở bước "mồ côi" (lần chạy 21/11: 2.221 câu trả lời, 7.280 comment; lần chạy 12/11 trên bản 100 trang: 544 câu trả lời, 1.743 comment).
-- **Kiểm tra lại ngưỡng điểm trên bản 300 trang (21/11/2026):** `score_profile` giữ cùng dạng như bản 100 trang. Tỉ lệ câu bị đóng vì lý do khác tăng đều khi điểm giảm (1,1% ở nhóm ≥ 0; 4,3% ở −1; 14,4% ở −4; 18,7% ở −5; 26,0% ở ≤ −7), tỉ lệ câu đóng vì trùng gần như không đổi (39–45% từ −1 trở xuống). Vẫn không có điểm gãy tự nhiên, nên giữ ngưỡng −5 (D14).
+- **Kiểm tra lại ngưỡng điểm trên bản 300 trang (21/11/2026):** `score_profile` giữ cùng dạng như bản 100 trang. Tỉ lệ câu bị đóng vì lý do khác tăng đều khi điểm giảm (1,1% ở nhóm ≥ 0; 4,3% ở −1; 14,4% ở −4; 18,7% ở −5; 26,0% ở ≤ −7), tỉ lệ câu đóng vì trùng gần như không đổi (39–45% từ −1 trở xuống). Vẫn không có điểm gãy tự nhiên, nên giữ ngưỡng −5 (D18).
 - **Khi có thêm dữ liệu:** chạy lại pipeline rồi xem `score_profile` trong `reports/cleaning_stats.json`. Bảng này tính **trước** khi lọc, một dòng cho mỗi mức điểm (−1 đến −6, "≤ −7", "≥ 0"), với tỉ lệ câu bị đóng vì trùng, đóng vì lý do khác và không có code; dòng nào bị loại có `dropped = true`. Xem lại ngưỡng nếu tỉ lệ thay đổi nhiều (biểu đồ: `fig11_score_profile.png`).
 - **Số liệu:** số bài bị loại theo từng lý do nằm ở bước `quality` và `repeats` trong `cleaning_stats.json`.
 

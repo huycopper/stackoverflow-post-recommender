@@ -51,7 +51,7 @@ Nếu còn thời gian sẽ thử thêm `C+Cm+A`, tức thêm cả câu trả l�
 
 ## 4. Làm sao biết hệ thống gợi ý đúng?
 
-> **Cập nhật 05/11/2026:** bước làm sạch không còn tạo cặp trùng và nhóm trùng ([decisions.md](decisions.md), D13). Phần dưới đây là thiết kế ban đầu.
+> **Cập nhật 05/11/2026:** bước làm sạch không còn tạo cặp trùng và nhóm trùng ([decisions.md](decisions.md), D17). Phần dưới đây là thiết kế ban đầu.
 
 Nhóm **không phải tự gán nhãn bằng tay**. Đáp án đúng lấy từ chính các đánh dấu "duplicate" của cộng đồng Stack Overflow:
 

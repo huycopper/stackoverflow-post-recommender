@@ -10,7 +10,7 @@ uv run --group eda python -m so_recommender.eda
 
 Số liệu đầy đủ nằm trong `summary.json`, hình nằm trong `figures/`. Mọi con số dưới đây lấy từ lần chạy ngày 05/11/2026.
 
-Từ ngày 05/11/2026, bước làm sạch không còn tạo cặp trùng, nhóm trùng và không chia train/val/test ([D13](../../docs/decisions.md)). Vì vậy EDA không còn phân tích theo câu gốc, kích thước nhóm trùng và cosine của cặp trùng. Bản cũ có các phần đó nằm trong lịch sử git.
+Từ ngày 05/11/2026, bước làm sạch không còn tạo cặp trùng, nhóm trùng và không chia train/val/test ([D17](../../docs/decisions.md)). Vì vậy EDA không còn phân tích theo câu gốc, kích thước nhóm trùng và cosine của cặp trùng. Bản cũ có các phần đó nằm trong lịch sử git.
 
 ## 1. Dữ liệu và kiểu biến
 

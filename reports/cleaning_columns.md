@@ -1,6 +1,6 @@
 # Làm sạch dữ liệu: đã làm gì với từng cột
 
-Tóm tắt bước làm sạch (pipeline PySpark, `python -m so_recommender.clean all`) theo từng bảng và từng cột. Số liệu lấy từ lần chạy ngày **21/11/2026** trên bản **300 trang seed** (`reports/cleaning_stats.json`). Quyết định và lý do chi tiết: [docs/05_cleaning_pipeline.md](../docs/05_cleaning_pipeline.md), [docs/decisions.md](../docs/decisions.md) (D13, D14).
+Tóm tắt bước làm sạch (pipeline PySpark, `python -m so_recommender.clean all`) theo từng bảng và từng cột. Số liệu lấy từ lần chạy ngày **21/11/2026** trên bản **300 trang seed** (`reports/cleaning_stats.json`). Quyết định và lý do chi tiết: [docs/05_cleaning_pipeline.md](../docs/05_cleaning_pipeline.md), [docs/decisions.md](../docs/decisions.md) (D17, D18).
 
 Quy ước dùng trong file:
 - **Loại**: dòng bị bỏ, ghi vào `data/clean/rejected/` kèm mã lý do.
@@ -99,7 +99,7 @@ Một document cho mỗi câu hỏi sạch, ghép từ `questions` và `comments
 
 ## 5. `duplicate_pairs.parquet` (77.157 dòng)
 
-Sinh bằng `scripts/duplicate_pairs.py` từ `closed_details.original_questions` trong raw (bản mới nhất của mỗi câu), vì bảng sạch không giữ ánh xạ câu trùng (D13).
+Sinh bằng `scripts/duplicate_pairs.py` từ `closed_details.original_questions` trong raw (bản mới nhất của mỗi câu), vì bảng sạch không giữ ánh xạ câu trùng (D17).
 
 | Cột | Ý nghĩa |
 |---|---|
@@ -115,8 +115,8 @@ Mọi dòng bị loại ở bước 2–6, theo từng bảng, kèm bước (`st
 
 ## Những gì cố ý không làm
 
-- **Không lọc theo ngôn ngữ:** câu có chữ không phải Latin đều là câu tiếng Anh có ví dụ bằng chữ nước ngoài (D14).
+- **Không lọc theo ngôn ngữ:** câu có chữ không phải Latin đều là câu tiếng Anh có ví dụ bằng chữ nước ngoài (D18).
 - **Không lọc theo độ dài:** body ngắn hoặc chỉ có code chỉ gắn cờ.
 - **Không loại comment ít thông tin:** chỉ gắn cờ, vì chưa đo được tác động lên model.
 - **Không sửa `data/raw/`:** raw chỉ ghi thêm; mọi bước đọc raw và ghi sang `data/clean/`.
-- **Không chia train/val/test, không tạo cặp huấn luyện** trong pipeline (D13). `duplicate_pairs.parquet` là bảng tham chiếu, chưa chia.
+- **Không chia train/val/test, không tạo cặp huấn luyện** trong pipeline (D17). `duplicate_pairs.parquet` là bảng tham chiếu, chưa chia.

@@ -1,6 +1,6 @@
 """Export every duplicate pair (closed-as-duplicate question -> its original) from the raw store.
 
-The clean tables have no duplicate pairs (decisions.md, D13), but the mapping is still in
+The clean tables have no duplicate pairs (decisions.md, D17), but the mapping is still in
 `closed_details.original_questions` of data/raw. This reads it and writes a reference table for
 whoever trains or evaluates a model on duplicates:
 

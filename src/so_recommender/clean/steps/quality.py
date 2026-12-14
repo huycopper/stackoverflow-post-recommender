@@ -2,7 +2,7 @@
 
 Questions: drop posts that are very badly rated, or exact copies of another question (the best
 copy is kept, see flag_question_quality). There is no language rule: foreign script in this
-data is example content inside English questions (decisions.md, D14).
+data is example content inside English questions (decisions.md, D18).
 
 Comments: drop repeats inside one post, and flag (not drop) comments that carry little content
 ("thanks", "please edit your question"). They are flagged because removing them would change

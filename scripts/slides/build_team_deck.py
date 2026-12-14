@@ -545,7 +545,7 @@ s = new_slide(
     + " câu trùng có comment trỏ thẳng tới câu gốc. "
     "Ba: với 20 cặp câu đăng lại y hệt, giữ bản có câu trả lời thay vì bản đăng trước, vì bản đăng trước luôn không có câu trả lời. "
     "Bốn: comment ít thông tin được gắn nhãn thay vì xóa, vì xóa là tự quyết kết quả của thí nghiệm về comment. "
-    "Năm: không lọc theo ngôn ngữ hay độ dài, vì đọc mẫu thấy chúng là câu hỏi hợp lệ. Mỗi quyết định được ghi ở mục D14 trong tài liệu.",
+    "Năm: không lọc theo ngôn ngữ hay độ dài, vì đọc mẫu thấy chúng là câu hỏi hợp lệ. Mỗi quyết định được ghi ở mục D18 trong tài liệu.",
 )
 c = Canvas(s)
 c.lead("Mỗi luật lọc đều dựa trên số liệu thật. Năm quyết định chính:")

@@ -369,7 +369,7 @@
         "no_code_share": 0.2268
       }
     ],
-    "note": "before the quality filter; groups with dropped = true are removed (D14)"
+    "note": "before the quality filter; groups with dropped = true are removed (D18)"
   },
   "comment_count_mismatch": {
     "api_more_than_kept": 50573,

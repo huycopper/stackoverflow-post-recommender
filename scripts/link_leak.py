@@ -1,6 +1,6 @@
 """How many duplicate questions have a comment that links straight to their original?
 
-The clean data has no duplicate pairs (decisions.md, D13), so this reads the raw store, where
+The clean data has no duplicate pairs (decisions.md, D17), so this reads the raw store, where
 closed_details.original_questions still says which question is the original. It writes
 reports/eda/link_leak.json for the EDA (part B3) and, if asked, an Excel file of examples.
 

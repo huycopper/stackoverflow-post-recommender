@@ -18,7 +18,7 @@ File này dành cho mọi AI coding agent (Claude Code, Codex, Cursor, Copilot�
 - **Không commit dữ liệu hoặc secret:** không commit `data/`, `.env`, API key, file model lớn.
 - **Data contract là giao diện giữa các bên.** Muốn đổi tên, kiểu, ý nghĩa của trường trong [04_data_contract.md](docs/04_data_contract.md) thì phải tăng version, ghi changelog trong file đó và thêm một mục vào `decisions.md`.
 - **Mỗi bước làm sạch phải ghi lại số liệu** (số dòng vào, ra, bị loại, lý do). Báo cáo cần các số này ([02_course_requirements](docs/02_course_requirements.md)).
-- **Phần việc ở đây chỉ gồm thu thập, làm sạch và EDA.** Không chia train/val/test, không tạo cặp trùng, không làm gì liên quan tới train model ([decisions.md](docs/decisions.md), D13).
+- **Phần việc ở đây chỉ gồm thu thập, làm sạch và EDA.** Không chia train/val/test, không tạo cặp trùng, không làm gì liên quan tới train model ([decisions.md](docs/decisions.md), D17).
 - **Dùng thư viện hoặc model có sẵn thì ghi vào mục "Thư viện sử dụng"** trong [06_architecture.md](docs/06_architecture.md). Môn học bắt buộc khai báo.
 
 ## Quy ước code

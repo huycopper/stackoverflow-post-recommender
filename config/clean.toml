@@ -44,7 +44,7 @@ shuffle_partitions = 16
 [quality]
 # Questions with a score at or below this are dropped (286 of 93,704 in the first full run).
 min_question_score = -5
-# No language rule: foreign script here is example content inside English questions (D14).
+# No language rule: foreign script here is example content inside English questions (D18).
 # Comments with at most this many words are flagged as low information.
 low_info_max_words = 2
 # The [low_info_comments] phrases only flag comments with at most this many words.
@@ -52,5 +52,5 @@ low_info_pattern_max_words = 20
 
 [duplicates]
 # Questions closed for these reasons get is_closed_duplicate = true. "exact duplicate" is the
-# old name of the same thing (closed until about 2013); counted since 25/11/2026 (D14).
+# old name of the same thing (closed until about 2013); counted since 25/11/2026 (D18).
 closed_reasons = ["Duplicate", "exact duplicate"]

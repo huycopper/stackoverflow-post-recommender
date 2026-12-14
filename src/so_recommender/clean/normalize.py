@@ -214,7 +214,7 @@ _comment_udf = F.udf(_parse_comment, StringType()).asNondeterministic()
 
 def clean_comment_text(df: DataFrame, source: Column, target: str):
     """Comment bodies: short HTML with links and inline code only. Links to other Stack Overflow
-    questions or answers become [link] (decisions.md, D14)."""
+    questions or answers become [link] (decisions.md, D18)."""
     value = F.col(target)
     # Nothing left once the [link] placeholders, spaces, punctuation and symbols (emoji) are taken
     # out: the comment was only a link to another question, so it is as empty as a blank comment.
