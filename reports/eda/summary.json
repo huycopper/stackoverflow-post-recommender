@@ -15,481 +15,848 @@
     "role (duplicate / other)": "categorical, derived from is_closed_duplicate"
   },
   "overview": {
-    "questions": 93704,
-    "answers": 257960,
-    "comments": 632388,
-    "comments_on_questions": 240116,
+    "questions": 310722,
+    "answers": 661846,
+    "comments": 1714387,
+    "comments_on_questions": 777323,
     "created_from": "2008-08-02",
-    "created_to": "2026-10-24"
+    "created_to": "2026-11-14"
   },
   "questions_numeric": {
     "score": {
-      "count": 93704,
-      "mean": 34.534,
+      "count": 310722,
+      "mean": 14.878,
       "median": 1.0,
       "mode": 0.0,
-      "std": 203.556,
-      "variance": 41435.069,
-      "min": -35.0,
+      "std": 124.315,
+      "variance": 15454.186,
+      "min": -4.0,
       "q1": 0.0,
-      "q3": 6.0,
-      "p99": 549.0,
-      "max": 27546.0,
-      "skewness": 42.302,
-      "kurtosis": 4106.218
+      "q3": 3.0,
+      "p99": 239.0,
+      "max": 27549.0,
+      "skewness": 64.722,
+      "kurtosis": 9500.772
     },
     "view_count": {
-      "count": 93704,
-      "mean": 48759.921,
-      "median": 1026.0,
+      "count": 310722,
+      "mean": 21297.235,
+      "median": 833.0,
       "mode": 1.0,
-      "std": 219245.477,
-      "variance": 48068579218.336,
+      "std": 131217.842,
+      "variance": 17218122156.337,
       "min": 1.0,
-      "q1": 182.0,
-      "q3": 9274.0,
-      "p99": 837295.0500000002,
-      "max": 9011707.0,
-      "skewness": 13.699,
-      "kurtosis": 301.104
+      "q1": 170.0,
+      "q3": 4320.0,
+      "p99": 384817.7599999991,
+      "max": 9015670.0,
+      "skewness": 23.115,
+      "kurtosis": 855.323
     },
     "answer_count": {
-      "count": 93704,
-      "mean": 2.753,
+      "count": 310722,
+      "mean": 2.13,
       "median": 1.0,
       "mode": 1.0,
-      "std": 4.216,
-      "variance": 17.776,
+      "std": 2.968,
+      "variance": 8.807,
       "min": 0.0,
       "q1": 1.0,
-      "q3": 3.0,
-      "p99": 21.0,
-      "max": 191.0,
-      "skewness": 5.922,
-      "kurtosis": 85.367
+      "q3": 2.0,
+      "p99": 14.0,
+      "max": 319.0,
+      "skewness": 11.082,
+      "kurtosis": 558.056
     },
     "comment_count": {
-      "count": 93704,
-      "mean": 2.562,
+      "count": 310722,
+      "mean": 2.502,
       "median": 2.0,
       "mode": 0.0,
-      "std": 2.893,
-      "variance": 8.371,
+      "std": 2.831,
+      "variance": 8.015,
       "min": 0.0,
       "q1": 0.0,
       "q3": 4.0,
       "p99": 13.0,
-      "max": 40.0,
+      "max": 63.0,
       "skewness": 2.199,
-      "kurtosis": 8.916
+      "kurtosis": 9.419
     },
     "title_chars": {
-      "count": 93704,
-      "mean": 57.273,
-      "median": 54.0,
+      "count": 310722,
+      "mean": 56.108,
+      "median": 53.0,
       "mode": 45.0,
-      "std": 21.777,
-      "variance": 474.229,
-      "min": 15.0,
-      "q1": 42.0,
-      "q3": 68.0,
-      "p99": 128.0,
+      "std": 21.301,
+      "variance": 453.729,
+      "min": 14.0,
+      "q1": 41.0,
+      "q3": 67.0,
+      "p99": 125.0,
       "max": 150.0,
-      "skewness": 1.055,
-      "kurtosis": 1.573
+      "skewness": 1.039,
+      "kurtosis": 1.581
     },
     "body_words": {
-      "count": 93704,
-      "mean": 93.556,
+      "count": 310722,
+      "mean": 93.324,
       "median": 75.0,
-      "mode": 57.0,
-      "std": 74.447,
-      "variance": 5542.413,
+      "mode": 56.0,
+      "std": 73.848,
+      "variance": 5453.596,
       "min": 0.0,
       "q1": 48.0,
       "q3": 117.0,
-      "p99": 363.97000000000116,
-      "max": 1936.0,
-      "skewness": 3.782,
-      "kurtosis": 35.564
+      "p99": 355.78999999997905,
+      "max": 4519.0,
+      "skewness": 5.405,
+      "kurtosis": 130.705
     },
     "code_blocks": {
-      "count": 93704,
-      "mean": 1.697,
+      "count": 310722,
+      "mean": 1.71,
       "median": 1.0,
       "mode": 1.0,
-      "std": 1.462,
-      "variance": 2.137,
+      "std": 1.434,
+      "variance": 2.056,
       "min": 0.0,
       "q1": 1.0,
       "q3": 2.0,
       "p99": 6.0,
       "max": 40.0,
-      "skewness": 1.907,
-      "kurtosis": 11.859
+      "skewness": 1.793,
+      "kurtosis": 9.718
     },
     "n_tags": {
-      "count": 93704,
-      "mean": 3.029,
+      "count": 310722,
+      "mean": 2.988,
       "median": 3.0,
       "mode": 3.0,
-      "std": 1.187,
-      "variance": 1.408,
+      "std": 1.192,
+      "variance": 1.42,
       "min": 1.0,
       "q1": 2.0,
       "q3": 4.0,
       "p99": 5.0,
       "max": 5.0,
-      "skewness": 0.1,
-      "kurtosis": -0.874
+      "skewness": 0.122,
+      "kurtosis": -0.873
     }
   },
   "answers_numeric": {
     "score": {
-      "count": 257960,
-      "mean": 26.208,
-      "median": 2.0,
+      "count": 661846,
+      "mean": 14.42,
+      "median": 1.0,
       "mode": 0.0,
-      "std": 167.691,
-      "variance": 28120.232,
+      "std": 114.84,
+      "variance": 13188.158,
       "min": -50.0,
       "q1": 0.0,
-      "q3": 9.0,
-      "p99": 405.0,
+      "q3": 5.0,
+      "p99": 218.0,
       "max": 35297.0,
-      "skewness": 60.927,
-      "kurtosis": 9042.816
+      "skewness": 82.374,
+      "kurtosis": 16673.614
     },
     "body_words": {
-      "count": 257960,
-      "mean": 67.042,
+      "count": 661846,
+      "mean": 64.737,
       "median": 41.0,
       "mode": 0.0,
-      "std": 96.216,
-      "variance": 9257.506,
+      "std": 86.606,
+      "variance": 7500.589,
       "min": 0.0,
       "q1": 19.0,
-      "q3": 80.0,
-      "p99": 426.0,
-      "max": 3754.0,
-      "skewness": 7.711,
-      "kurtosis": 131.765
+      "q3": 79.0,
+      "p99": 393.0,
+      "max": 4336.0,
+      "skewness": 7.063,
+      "kurtosis": 125.902
     }
   },
   "comments_numeric": {
     "score": {
-      "count": 632388,
-      "mean": 1.688,
+      "count": 1714387,
+      "mean": 0.977,
       "median": 0.0,
       "mode": 0.0,
-      "std": 9.832,
-      "variance": 96.669,
+      "std": 6.716,
+      "variance": 45.104,
       "min": 0.0,
       "q1": 0.0,
       "q3": 1.0,
-      "p99": 27.0,
+      "p99": 14.0,
       "max": 1884.0,
-      "skewness": 41.28,
-      "kurtosis": 4334.923
+      "skewness": 59.122,
+      "kurtosis": 8593.842
     },
     "words": {
-      "count": 632388,
-      "mean": 28.062,
-      "median": 22.0,
+      "count": 1714387,
+      "mean": 27.116,
+      "median": 21.0,
       "mode": 13.0,
-      "std": 20.779,
-      "variance": 431.768,
+      "std": 20.37,
+      "variance": 414.919,
       "min": 0.0,
-      "q1": 13.0,
-      "q3": 37.0,
-      "p99": 100.0,
-      "max": 215.0,
-      "skewness": 1.48,
-      "kurtosis": 2.264
+      "q1": 12.0,
+      "q3": 36.0,
+      "p99": 98.0,
+      "max": 218.0,
+      "skewness": 1.499,
+      "kurtosis": 2.432
     }
   },
   "categorical": {
     "role": {
-      "other": 73601,
-      "duplicate": 20103
+      "other": 242457,
+      "duplicate": 68265
     },
     "closed_reason": {
-      "(open)": 71946,
-      "Duplicate": 20103,
-      "Not suitable for this site": 584,
-      "Needs details or clarity": 332,
-      "Needs more focus": 313,
-      "Opinion-based": 209,
-      "exact duplicate": 138,
-      "not constructive": 53,
-      "not a real question": 15,
-      "off topic": 8,
-      "too localized": 3
+      "(open)": 237545,
+      "Duplicate": 66561,
+      "Not suitable for this site": 1851,
+      "exact duplicate": 1704,
+      "Needs more focus": 1034,
+      "Needs details or clarity": 1021,
+      "Opinion-based": 516,
+      "not constructive": 231,
+      "not a real question": 146,
+      "too localized": 59,
+      "off topic": 54
     },
-    "is_accepted_answer_share": 0.197,
+    "is_accepted_answer_share": 0.257,
     "top_tags": {
-      "python": 81646,
-      "python-3.x": 13130,
-      "pandas": 12490,
-      "dataframe": 4809,
-      "django": 4645,
-      "matplotlib": 4164,
-      "numpy": 4163,
-      "list": 3928,
-      "dictionary": 2441,
-      "python-2.7": 2355,
-      "pip": 2111,
-      "string": 2098,
-      "flask": 1970,
-      "selenium-webdriver": 1615,
-      "json": 1528,
-      "tkinter": 1456,
-      "arrays": 1455,
-      "datetime": 1344,
-      "csv": 1339,
-      "jupyter-notebook": 1255,
-      "regex": 1171,
-      "tensorflow": 1026,
-      "python-requests": 979,
-      "function": 960,
-      "opencv": 946,
-      "windows": 930,
-      "class": 828,
-      "sqlalchemy": 799,
-      "linux": 798,
-      "for-loop": 785
+      "python": 269915,
+      "python-3.x": 43597,
+      "pandas": 39018,
+      "django": 16128,
+      "list": 14346,
+      "dataframe": 14226,
+      "numpy": 14084,
+      "python-2.7": 12622,
+      "matplotlib": 11808,
+      "dictionary": 8624,
+      "string": 6652,
+      "tkinter": 5965,
+      "flask": 5842,
+      "selenium-webdriver": 5717,
+      "arrays": 5252,
+      "pip": 5180,
+      "json": 4756,
+      "csv": 4700,
+      "regex": 4552,
+      "datetime": 3852,
+      "tensorflow": 3636,
+      "function": 3552,
+      "class": 3210,
+      "loops": 2999,
+      "windows": 2997,
+      "jupyter-notebook": 2847,
+      "for-loop": 2835,
+      "opencv": 2822,
+      "multithreading": 2696,
+      "linux": 2685
     },
-    "distinct_tags": 8503
+    "distinct_tags": 13358
   },
   "by_role": {
     "duplicate": {
-      "questions": 20103,
-      "no_comments": 0.248,
-      "no_answers": 0.255,
-      "has_code": 0.845,
+      "questions": 68265,
+      "no_comments": 0.239,
+      "no_answers": 0.254,
+      "has_code": 0.86,
       "median_comment_count": 2.0,
-      "median_body_words": 62.0
+      "median_body_words": 61.0
     },
     "other": {
-      "questions": 73601,
-      "no_comments": 0.275,
-      "no_answers": 0.097,
-      "has_code": 0.814,
+      "questions": 242457,
+      "no_comments": 0.284,
+      "no_answers": 0.096,
+      "has_code": 0.823,
       "median_comment_count": 2.0,
-      "median_body_words": 79.0
+      "median_body_words": 80.0
     }
+  },
+  "score_views": {
+    "spearman_full": 0.675,
+    "scatter_sample": 20000,
+    "questions_with_one_view": 1288
   },
   "spearman_correlation": {
     "score": {
       "score": 1.0,
-      "view_count": 0.752,
-      "answer_count": 0.563,
-      "comment_count": -0.075,
-      "title_chars": -0.089,
-      "body_words": -0.012,
-      "code_blocks": -0.055,
-      "n_tags": 0.118
-    },
-    "view_count": {
-      "score": 0.752,
-      "view_count": 1.0,
-      "answer_count": 0.658,
-      "comment_count": -0.06,
-      "title_chars": -0.116,
-      "body_words": -0.047,
-      "code_blocks": -0.088,
+      "view_count": 0.675,
+      "answer_count": 0.429,
+      "comment_count": -0.096,
+      "title_chars": -0.041,
+      "body_words": 0.059,
+      "code_blocks": -0.022,
       "n_tags": 0.129
     },
+    "view_count": {
+      "score": 0.675,
+      "view_count": 1.0,
+      "answer_count": 0.53,
+      "comment_count": -0.081,
+      "title_chars": -0.07,
+      "body_words": 0.026,
+      "code_blocks": -0.066,
+      "n_tags": 0.148
+    },
     "answer_count": {
-      "score": 0.563,
-      "view_count": 0.658,
+      "score": 0.429,
+      "view_count": 0.53,
       "answer_count": 1.0,
-      "comment_count": -0.086,
-      "title_chars": -0.122,
-      "body_words": -0.123,
-      "code_blocks": -0.067,
-      "n_tags": 0.011
+      "comment_count": -0.111,
+      "title_chars": -0.084,
+      "body_words": -0.085,
+      "code_blocks": -0.035,
+      "n_tags": -0.013
     },
     "comment_count": {
-      "score": -0.075,
-      "view_count": -0.06,
-      "answer_count": -0.086,
+      "score": -0.096,
+      "view_count": -0.081,
+      "answer_count": -0.111,
       "comment_count": 1.0,
-      "title_chars": -0.009,
-      "body_words": 0.082,
-      "code_blocks": 0.067,
-      "n_tags": -0.033
+      "title_chars": -0.01,
+      "body_words": 0.077,
+      "code_blocks": 0.062,
+      "n_tags": -0.031
     },
     "title_chars": {
-      "score": -0.089,
-      "view_count": -0.116,
-      "answer_count": -0.122,
-      "comment_count": -0.009,
+      "score": -0.041,
+      "view_count": -0.07,
+      "answer_count": -0.084,
+      "comment_count": -0.01,
       "title_chars": 1.0,
-      "body_words": 0.159,
-      "code_blocks": 0.068,
-      "n_tags": 0.087
+      "body_words": 0.139,
+      "code_blocks": 0.058,
+      "n_tags": 0.095
     },
     "body_words": {
-      "score": -0.012,
-      "view_count": -0.047,
-      "answer_count": -0.123,
-      "comment_count": 0.082,
-      "title_chars": 0.159,
+      "score": 0.059,
+      "view_count": 0.026,
+      "answer_count": -0.085,
+      "comment_count": 0.077,
+      "title_chars": 0.139,
       "body_words": 1.0,
-      "code_blocks": 0.185,
-      "n_tags": 0.186
+      "code_blocks": 0.171,
+      "n_tags": 0.204
     },
     "code_blocks": {
-      "score": -0.055,
-      "view_count": -0.088,
-      "answer_count": -0.067,
-      "comment_count": 0.067,
-      "title_chars": 0.068,
-      "body_words": 0.185,
+      "score": -0.022,
+      "view_count": -0.066,
+      "answer_count": -0.035,
+      "comment_count": 0.062,
+      "title_chars": 0.058,
+      "body_words": 0.171,
       "code_blocks": 1.0,
-      "n_tags": 0.063
+      "n_tags": 0.061
     },
     "n_tags": {
-      "score": 0.118,
-      "view_count": 0.129,
-      "answer_count": 0.011,
-      "comment_count": -0.033,
-      "title_chars": 0.087,
-      "body_words": 0.186,
-      "code_blocks": 0.063,
+      "score": 0.129,
+      "view_count": 0.148,
+      "answer_count": -0.013,
+      "comment_count": -0.031,
+      "title_chars": 0.095,
+      "body_words": 0.204,
+      "code_blocks": 0.061,
       "n_tags": 1.0
+    }
+  },
+  "group_profile": {
+    "view_count": {
+      "duplicate": {
+        "q1": 69.0,
+        "median": 231.0,
+        "q3": 1528.0,
+        "rank_q1": 0.0971559786561621,
+        "rank_median": 0.2980059345653027,
+        "rank_q3": 0.6034670863344083
+      },
+      "other": {
+        "q1": 245.0,
+        "median": 1089.0,
+        "q3": 5563.0,
+        "rank_q1": 0.30698824029196514,
+        "rank_median": 0.5458818493701766,
+        "rank_q3": 0.7765172726746095
+      }
+    },
+    "score": {
+      "duplicate": {
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "rank_q1": 0.2723640424559574,
+        "rank_median": 0.2723640424559574,
+        "rank_q3": 0.5365600118433841
+      },
+      "other": {
+        "q1": 0.0,
+        "median": 1.0,
+        "q3": 4.0,
+        "rank_q1": 0.2723640424559574,
+        "rank_median": 0.5365600118433841,
+        "rank_q3": 0.7735548174895888
+      }
+    },
+    "answer_count": {
+      "duplicate": {
+        "q1": 0.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "rank_q1": 0.06532688383828632,
+        "rank_median": 0.3350293831785326,
+        "rank_q3": 0.6486618263270705
+      },
+      "other": {
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 3.0,
+        "rank_q1": 0.3350293831785326,
+        "rank_median": 0.3350293831785326,
+        "rank_q3": 0.8088934803457754
+      }
+    },
+    "body_words": {
+      "duplicate": {
+        "q1": 39.0,
+        "median": 61.0,
+        "q3": 92.0,
+        "rank_q1": 0.1648032646545787,
+        "rank_median": 0.37419300854139714,
+        "rank_q3": 0.6213753773469533
+      },
+      "other": {
+        "q1": 51.0,
+        "median": 80.0,
+        "q3": 123.0,
+        "rank_q1": 0.2780073506220995,
+        "rank_median": 0.537536769202052,
+        "rank_q3": 0.776040962661157
+      }
+    },
+    "comment_count": {
+      "duplicate": {
+        "q1": 1.0,
+        "median": 2.0,
+        "q3": 3.0,
+        "rank_q1": 0.3629900682925573,
+        "rank_median": 0.535652448169103,
+        "rank_q3": 0.6790153255965139
+      },
+      "other": {
+        "q1": 0.0,
+        "median": 2.0,
+        "q3": 4.0,
+        "rank_q1": 0.13717406556342968,
+        "rank_median": 0.535652448169103,
+        "rank_q3": 0.780226375988826
+      }
+    },
+    "n_tags": {
+      "duplicate": {
+        "q1": 2.0,
+        "median": 3.0,
+        "q3": 3.0,
+        "rank_q1": 0.2387825773521025,
+        "rank_median": 0.5197942212009449,
+        "rank_q3": 0.5197942212009449
+      },
+      "other": {
+        "q1": 2.0,
+        "median": 3.0,
+        "q3": 4.0,
+        "rank_q1": 0.2387825773521025,
+        "rank_median": 0.5197942212009449,
+        "rank_q3": 0.7670409562245352
+      }
     }
   },
   "kmeans": {
     "inertia_by_k": {
-      "2": 17166.31154747134,
-      "3": 16753.37187662873,
-      "4": 16448.80587912644,
-      "5": 16222.128606990365,
-      "6": 15972.877780625027,
-      "7": 15696.61866770311,
-      "8": 15537.302529070963,
-      "9": 15336.749659448267,
-      "10": 15171.20905822143,
-      "11": 15000.509107000984,
-      "12": 14844.024241915213
+      "2": 17118.51759876392,
+      "3": 16720.83997401055,
+      "4": 16446.406755751614,
+      "5": 16159.679387393384,
+      "6": 15936.19627449565,
+      "7": 15740.128178413006,
+      "8": 15525.411744536887,
+      "9": 15339.487562532995,
+      "10": 15162.770342226237,
+      "11": 14969.839766818739,
+      "12": 14858.23526452605
     },
     "k": 8,
     "clusters": [
       {
         "cluster": 0,
-        "size": 3028,
+        "size": 1254,
         "top_terms": [
-          "file",
-          "files",
-          "script",
-          "py",
-          "code",
-          "run",
-          "using",
-          "error"
+          "string",
+          "strings",
+          "convert",
+          "like",
+          "want",
+          "characters",
+          "list",
+          "way"
         ]
       },
       {
         "cluster": 1,
-        "size": 1816,
+        "size": 2835,
         "top_terms": [
-          "list",
-          "lists",
-          "elements",
-          "want",
-          "like",
-          "element",
-          "values",
-          "way"
+          "file",
+          "files",
+          "py",
+          "code",
+          "script",
+          "using",
+          "directory",
+          "csv"
         ]
       },
       {
         "cluster": 2,
-        "size": 6767,
+        "size": 2977,
         "top_terms": [
-          "code",
-          "function",
-          "like",
-          "class",
-          "want",
+          "error",
+          "django",
           "using",
-          "use",
-          "way"
+          "code",
+          "flask",
+          "trying",
+          "page",
+          "selenium"
         ]
       },
       {
         "cluster": 3,
-        "size": 1507,
+        "size": 6670,
         "top_terms": [
-          "install",
-          "pip",
-          "installed",
-          "error",
-          "version",
-          "packages",
-          "package",
-          "installing"
-        ]
-      },
-      {
-        "cluster": 4,
-        "size": 1259,
-        "top_terms": [
-          "string",
-          "strings",
+          "function",
+          "code",
           "like",
-          "convert",
+          "class",
           "want",
-          "characters",
-          "character",
+          "use",
+          "way",
           "using"
         ]
       },
       {
-        "cluster": 5,
-        "size": 2311,
-        "top_terms": [
-          "dataframe",
-          "column",
-          "pandas",
-          "columns",
-          "data",
-          "values",
-          "rows",
-          "like"
-        ]
-      },
-      {
-        "cluster": 6,
-        "size": 2414,
-        "top_terms": [
-          "django",
-          "flask",
-          "error",
-          "using",
-          "request",
-          "code",
-          "html",
-          "app"
-        ]
-      },
-      {
-        "cluster": 7,
-        "size": 898,
+        "cluster": 4,
+        "size": 737,
         "top_terms": [
           "plot",
           "matplotlib",
           "axis",
           "graph",
           "data",
-          "plots",
           "code",
-          "like"
+          "plots",
+          "figure"
+        ]
+      },
+      {
+        "cluster": 5,
+        "size": 1284,
+        "top_terms": [
+          "install",
+          "pip",
+          "installed",
+          "error",
+          "version",
+          "package",
+          "packages",
+          "module"
+        ]
+      },
+      {
+        "cluster": 6,
+        "size": 2213,
+        "top_terms": [
+          "dataframe",
+          "column",
+          "pandas",
+          "columns",
+          "data",
+          "rows",
+          "values",
+          "df"
+        ]
+      },
+      {
+        "cluster": 7,
+        "size": 2030,
+        "top_terms": [
+          "list",
+          "lists",
+          "elements",
+          "want",
+          "like",
+          "output",
+          "element",
+          "dictionary"
         ]
       }
+    ],
+    "tfidf_shape": [
+      20000,
+      13540
+    ],
+    "svd_100_explained_variance": 0.181,
+    "svd_2d_explained_variance": 0.0103
+  },
+  "cleaning": {
+    "flow": [
+      {
+        "entity": "question",
+        "step": "Remove repeated records",
+        "rows_in": 641027,
+        "rows_out": 311963,
+        "removed": 329064,
+        "share": 0.5133387517218464
+      },
+      {
+        "entity": "question",
+        "step": "Normalize (drop invalid rows)",
+        "rows_in": 311963,
+        "rows_out": 311962,
+        "removed": 1,
+        "share": 3.2055083455409776e-06
+      },
+      {
+        "entity": "answer",
+        "step": "Remove repeated records",
+        "rows_in": 664072,
+        "rows_out": 664067,
+        "removed": 5,
+        "share": 7.529304051367924e-06
+      },
+      {
+        "entity": "answer",
+        "step": "Normalize (drop invalid rows)",
+        "rows_in": 664067,
+        "rows_out": 664067,
+        "removed": 0,
+        "share": 0.0
+      },
+      {
+        "entity": "comment",
+        "step": "Remove repeated records",
+        "rows_in": 1779551,
+        "rows_out": 1776601,
+        "removed": 2950,
+        "share": 0.0016577215263850263
+      },
+      {
+        "entity": "comment",
+        "step": "Normalize (drop invalid rows)",
+        "rows_in": 1776601,
+        "rows_out": 1768753,
+        "removed": 7848,
+        "share": 0.004417424058637815
+      },
+      {
+        "entity": "question",
+        "step": "Quality filter",
+        "rows_in": 311962,
+        "rows_out": 310722,
+        "removed": 1240,
+        "share": 0.003974843089863509
+      },
+      {
+        "entity": "answer",
+        "step": "Drop orphan rows",
+        "rows_in": 664067,
+        "rows_out": 661846,
+        "removed": 2221,
+        "share": 0.0033445420416915762
+      },
+      {
+        "entity": "comment",
+        "step": "Drop answer-leaking comments",
+        "rows_in": 1768753,
+        "rows_out": 1722036,
+        "removed": 46717,
+        "share": 0.026412393364138465
+      },
+      {
+        "entity": "comment",
+        "step": "Drop repeated comments in a post",
+        "rows_in": 1722036,
+        "rows_out": 1721667,
+        "removed": 369,
+        "share": 0.00021428123453865077
+      },
+      {
+        "entity": "comment",
+        "step": "Drop orphan rows",
+        "rows_in": 1721667,
+        "rows_out": 1714387,
+        "removed": 7280,
+        "share": 0.004228459975128756
+      }
+    ],
+    "removals": [
+      {
+        "label": "Comment: leaks the answer",
+        "rows": 46717
+      },
+      {
+        "label": "Comment: link only",
+        "rows": 7848
+      },
+      {
+        "label": "Comment: post removed",
+        "rows": 7280
+      },
+      {
+        "label": "Answer: question removed",
+        "rows": 2221
+      },
+      {
+        "label": "Question: low score",
+        "rows": 1208
+      },
+      {
+        "label": "Comment: repeated in post",
+        "rows": 369
+      },
+      {
+        "label": "Question: exact repost",
+        "rows": 32
+      },
+      {
+        "label": "Question: invalid row",
+        "rows": 1
+      }
+    ],
+    "operations": [
+      {
+        "entity": "comment",
+        "field": "text",
+        "what": "Comment with only a link (dropped)",
+        "kind": "dropped",
+        "rows": 7848
+      },
+      {
+        "entity": "comment",
+        "field": "is_low_info",
+        "what": "Low-information comment (is_low_info)",
+        "kind": "flagged",
+        "rows": 39601
+      },
+      {
+        "entity": "comment",
+        "field": "owner_user_type",
+        "what": "Author deleted their account",
+        "kind": "flagged",
+        "rows": 32854
+      },
+      {
+        "entity": "answer",
+        "field": "body_text",
+        "what": "Short body",
+        "kind": "flagged",
+        "rows": 29050
+      },
+      {
+        "entity": "answer",
+        "field": "body_text",
+        "what": "Body is only code",
+        "kind": "flagged",
+        "rows": 13261
+      },
+      {
+        "entity": "answer",
+        "field": "owner_user_type",
+        "what": "Author deleted their account",
+        "kind": "flagged",
+        "rows": 9278
+      },
+      {
+        "entity": "question",
+        "field": "owner_user_type",
+        "what": "Author deleted their account",
+        "kind": "flagged",
+        "rows": 7660
+      },
+      {
+        "entity": "question",
+        "field": "closed_reason",
+        "what": "Closed for a reason other than duplicate",
+        "kind": "flagged",
+        "rows": 5161
+      },
+      {
+        "entity": "question",
+        "field": "body_text",
+        "what": "Body is only code",
+        "kind": "flagged",
+        "rows": 373
+      },
+      {
+        "entity": "question",
+        "field": "body_text",
+        "what": "Short body",
+        "kind": "flagged",
+        "rows": 331
+      },
+      {
+        "entity": "comment",
+        "field": "text",
+        "what": "Replace links to other posts with [link]",
+        "kind": "modified",
+        "rows": 188628
+      },
+      {
+        "entity": "answer",
+        "field": "body_text",
+        "what": "Replace links to other posts with [link]",
+        "kind": "modified",
+        "rows": 94402
+      },
+      {
+        "entity": "question",
+        "field": "body_text",
+        "what": "Replace links to other posts with [link]",
+        "kind": "modified",
+        "rows": 43735
+      },
+      {
+        "entity": "question",
+        "field": "title",
+        "what": "Decode HTML entities in title",
+        "kind": "modified",
+        "rows": 36399
+      },
+      {
+        "entity": "question",
+        "field": "tags",
+        "what": "Replace synonym tags",
+        "kind": "modified",
+        "rows": 8380
+      },
+      {
+        "entity": "question",
+        "field": "body_text",
+        "what": "Remove Possible Duplicate banner from body",
+        "kind": "modified",
+        "rows": 1207
+      }
     ]
+  },
+  "low_info_comments": {
+    "share_by_kind": {
+      "question": 0.038,
+      "answer": 0.0107
+    }
   },
   "figures": [
     "fig01_questions_per_month.png",
@@ -499,7 +866,12 @@
     "fig05_score_vs_views.png",
     "fig06_scatter_matrix.png",
     "fig07_correlation.png",
+    "fig14_parallel_coordinates.png",
     "fig08_svd_by_tag.png",
-    "fig09_kmeans_elbow.png"
+    "fig09_kmeans_elbow.png",
+    "fig10_cleaning_removed.png",
+    "fig11_score_profile.png",
+    "fig12_leaky_patterns.png",
+    "fig13_low_info.png"
   ]
 }

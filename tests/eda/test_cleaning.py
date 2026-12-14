@@ -99,19 +99,19 @@ def test_removals_split_disjoint_reasons_and_leave_out_the_dedup():
     items, dedup, total = cleaning.removals(STATS)
     assert dedup == 900 and total == 965
     got = {i["label"]: i["rows"] for i in items}
-    assert got["Câu hỏi: điểm thấp"] == 3 and got["Câu hỏi: bản đăng lại y hệt"] == 2
+    assert got["Question: low score"] == 3 and got["Question: exact repost"] == 2
     # overlapping reasons (a comment can match two patterns) use the rows removed, not the sum
-    assert got["Comment: lộ đáp án"] == 50
-    assert "Comment: lặp trong bài" not in got  # nothing removed there
+    assert got["Comment: leaks the answer"] == 50
+    assert "Comment: repeated in post" not in got  # nothing removed there
     assert [i["rows"] for i in items] == sorted((i["rows"] for i in items), reverse=True)
 
 
 def test_operations_tell_rewritten_flagged_and_dropped_apart():
     ops = {r["what"]: r for r in cleaning.operations(STATS)}
-    assert ops["Thay link sang câu khác bằng [link]"]["kind"] == "sửa"
-    assert ops["Comment chỉ có link (bị loại)"]["kind"] == "loại"
-    assert ops["Đóng vì lý do khác trùng"]["kind"] == "gắn cờ"
-    assert ops["Comment ít thông tin (is_low_info)"]["rows"] == 12
+    assert ops["Replace links to other posts with [link]"]["kind"] == "modified"
+    assert ops["Comment with only a link (dropped)"]["kind"] == "dropped"
+    assert ops["Closed for a reason other than duplicate"]["kind"] == "flagged"
+    assert ops["Low-information comment (is_low_info)"]["rows"] == 12
     assert len(ops) == 5  # the unknown code is ignored, not guessed
 
 
@@ -136,7 +136,7 @@ def test_tables_markdown_mentions_the_run_and_the_link_leak(tmp_path):
         "examples": [{"raw": "a|b", "clean": "[link]"}],
     }
     text = cleaning.tables_markdown(STATS, leak)
-    assert "2026-11-13" in text and "10,0%" in text
+    assert "2026-11-13" in text and "10.0%" in text
     assert "a\\|b" in text  # a pipe inside a cell must not break the table
     assert "link_leak" not in cleaning.tables_markdown(STATS, None)
 

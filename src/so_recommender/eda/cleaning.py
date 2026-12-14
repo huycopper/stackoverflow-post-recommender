@@ -15,39 +15,41 @@ import pandas as pd
 
 from .style import INK_2, OTHER, SERIES, footnote, save
 
-ENTITY = {"question": "câu hỏi", "answer": "câu trả lời", "comment": "comment"}
+ENTITY = {"question": "question", "answer": "answer", "comment": "comment"}
 STEP = {
-    "dedup": "Khử trùng bản ghi",
-    "normalize": "Chuẩn hóa (loại dòng không hợp lệ)",
-    "quality": "Lọc chất lượng",
-    "leaky_comments": "Lọc comment lộ đáp án",
-    "repeats": "Bỏ comment lặp trong bài",
-    "orphans": "Bỏ dòng mồ côi",
+    "dedup": "Remove repeated records",
+    "normalize": "Normalize (drop invalid rows)",
+    "quality": "Quality filter",
+    "leaky_comments": "Drop answer-leaking comments",
+    "repeats": "Drop repeated comments in a post",
+    "orphans": "Drop orphan rows",
 }
 REMOVAL_LABEL = {
-    ("question", "quality", "SCORE_TOO_LOW"): "Câu hỏi: điểm thấp",
-    ("question", "quality", "DUPLICATE_TEXT"): "Câu hỏi: bản đăng lại y hệt",
-    ("answer", "orphans", None): "Câu trả lời: câu hỏi đã bị loại",
-    ("comment", "normalize", None): "Comment: chỉ có link",
-    ("comment", "leaky_comments", None): "Comment: lộ đáp án",
-    ("comment", "repeats", None): "Comment: lặp trong bài",
-    ("comment", "orphans", None): "Comment: bài đã bị loại",
+    ("question", "quality", "SCORE_TOO_LOW"): "Question: low score",
+    ("question", "quality", "DUPLICATE_TEXT"): "Question: exact repost",
+    ("question", "normalize", None): "Question: invalid row",
+    ("answer", "normalize", None): "Answer: invalid row",
+    ("answer", "orphans", None): "Answer: question removed",
+    ("comment", "normalize", None): "Comment: link only",
+    ("comment", "leaky_comments", None): "Comment: leaks the answer",
+    ("comment", "repeats", None): "Comment: repeated in post",
+    ("comment", "orphans", None): "Comment: post removed",
 }
 # What each issue code means and what the pipeline does about it.
 MODIFIED = {
-    "HTML_ENTITY_DECODED": "Giải mã ký tự HTML trong tiêu đề",
-    "TAG_SYNONYM_REPLACED": "Đổi tag đồng nghĩa",
-    "SO_LINK_REPLACED": "Thay link sang câu khác bằng [link]",
-    "DUPLICATE_BANNER_REMOVED": "Xóa khung Possible Duplicate ở đầu body",
+    "HTML_ENTITY_DECODED": "Decode HTML entities in title",
+    "TAG_SYNONYM_REPLACED": "Replace synonym tags",
+    "SO_LINK_REPLACED": "Replace links to other posts with [link]",
+    "DUPLICATE_BANNER_REMOVED": "Remove Possible Duplicate banner from body",
 }
 FLAGGED = {
-    "CLOSED_NOT_AS_DUPLICATE": "Đóng vì lý do khác trùng",
-    "VALUE_DOES_NOT_EXIST": "Người đăng đã xóa tài khoản",
-    "SHORT_TEXT": "Body ngắn",
-    "CODE_ONLY": "Body chỉ có code",
-    "IS_LOW_INFO": "Comment ít thông tin (is_low_info)",
+    "CLOSED_NOT_AS_DUPLICATE": "Closed for a reason other than duplicate",
+    "VALUE_DOES_NOT_EXIST": "Author deleted their account",
+    "SHORT_TEXT": "Short body",
+    "CODE_ONLY": "Body is only code",
+    "IS_LOW_INFO": "Low-information comment (is_low_info)",
 }
-REJECTED = {"ONLY_LINK": "Comment chỉ có link (bị loại)"}
+REJECTED = {"ONLY_LINK": "Comment with only a link (dropped)"}
 
 
 def load_stats(path: Path) -> dict[str, Any] | None:
@@ -105,11 +107,11 @@ def operations(stats: dict[str, Any]) -> list[dict[str, Any]]:
         for field, codes in fields.items():
             for code, n in codes.items():
                 if code in MODIFIED:
-                    kind, what = "sửa", MODIFIED[code]
+                    kind, what = "modified", MODIFIED[code]
                 elif code in REJECTED:
-                    kind, what = "loại", REJECTED[code]
+                    kind, what = "dropped", REJECTED[code]
                 elif code in FLAGGED:
-                    kind, what = "gắn cờ", FLAGGED[code]
+                    kind, what = "flagged", FLAGGED[code]
                 else:
                     continue
                 rows.append(
@@ -128,7 +130,7 @@ def operations(stats: dict[str, Any]) -> list[dict[str, Any]]:
                 "entity": ENTITY["comment"],
                 "field": "is_low_info",
                 "what": FLAGGED["IS_LOW_INFO"],
-                "kind": "gắn cờ",
+                "kind": "flagged",
                 "rows": low,
             }
         )
@@ -166,14 +168,14 @@ def removals_chart(stats: dict[str, Any], path: Path) -> str:
     for y, i in enumerate(items):
         ax.text(i["rows"], y, f" {i['rows']:,}", va="center", fontsize=8, color=INK_2)
     ax.set_xlim(0, peak * 1.15)
-    ax.set_title("Số dòng bị loại theo lý do")
-    ax.set_xlabel("số dòng")
+    ax.set_title("Rows removed, by reason")
+    ax.set_xlabel("rows")
     share = dedup / total if total else 0.0
     footnote(
         fig,
-        f"Không vẽ bước khử trùng bản ghi: nó loại {dedup:,} dòng "
-        f"({share:.1%} tổng số dòng bị loại), "
-        "chỉ là các bản lặp do API trả về, không phải dữ liệu xấu.",
+        f"Record dedup not drawn: it removes {dedup:,} rows "
+        f"({share:.1%} of all removed rows), "
+        "copies returned again by the API, not bad data.",
     )
     return save(fig, path)
 
@@ -189,14 +191,14 @@ def score_profile_chart(stats: dict[str, Any], path: Path) -> str | None:
     other = [g["closed_other_share"] * 100 for g in groups]
     opened = [100 - a - b for a, b in zip(dup, other, strict=True)]
     fig, ax = plt.subplots(figsize=(9, 4.6))
-    ax.bar(labels, dup, color=SERIES[1], label="đóng vì trùng")
-    ax.bar(labels, other, bottom=dup, color=SERIES[3], label="đóng vì lý do khác")
+    ax.bar(labels, dup, color=SERIES[1], label="closed as duplicate")
+    ax.bar(labels, other, bottom=dup, color=SERIES[3], label="closed for another reason")
     ax.bar(
         labels,
         opened,
         bottom=[a + b for a, b in zip(dup, other, strict=True)],
         color=OTHER,
-        label="không đóng",
+        label="not closed",
     )
     for x, (a, b) in enumerate(zip(dup, other, strict=True)):
         if a >= 5:
@@ -205,17 +207,17 @@ def score_profile_chart(stats: dict[str, Any], path: Path) -> str | None:
             ax.text(x, a + b / 2, f"{b:.0f}%", ha="center", va="center", fontsize=8)
     for x, g in enumerate(groups):
         if g["dropped"]:
-            ax.text(x, 102, "bị loại", ha="center", fontsize=8, color=INK_2)
+            ax.text(x, 102, "dropped", ha="center", fontsize=8, color=INK_2)
     ax.set_ylim(0, 110)
-    ax.set_ylabel("% số câu trong nhóm điểm")
-    ax.set_xlabel("điểm của câu hỏi")
+    ax.set_ylabel("% of questions with this score")
+    ax.set_xlabel("question score")
     ax.tick_params(axis="x", labelsize=8)
-    ax.set_title("Câu hỏi theo mức điểm: bị đóng như thế nào", pad=26)
+    ax.set_title("How questions are closed, by score", pad=26)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=8)
     footnote(
         fig,
-        "Tính trước khi lọc (sau lọc không còn nhóm điểm thấp). Ngưỡng loại nằm ở "
-        "config/clean.toml (min_question_score).",
+        "Computed before the filter (the low-score groups are gone after it). The threshold is "
+        "min_question_score in config/clean.toml.",
     )
     return save(fig, path)
 
@@ -232,12 +234,12 @@ def leaky_patterns_chart(stats: dict[str, Any], path: Path) -> str | None:
     for y, (_, v) in enumerate(items):
         ax.text(v, y, f" {v:,}", va="center", fontsize=8, color=INK_2)
     ax.set_xlim(0, peak * 1.15)
-    ax.set_title("Comment lộ đáp án bị loại, theo mẫu câu")
-    ax.set_xlabel("số comment khớp mẫu")
+    ax.set_title("Answer-leaking comments dropped, by pattern")
+    ax.set_xlabel("comments matching the pattern")
     footnote(
         fig,
-        f"Tổng {step['rows_removed']:,} comment bị loại; một comment có thể khớp nhiều mẫu nên "
-        "tổng các cột lớn hơn tổng này.",
+        f"{step['rows_removed']:,} comments dropped in total; a comment can match several "
+        "patterns, so the bars add up to more.",
     )
     return save(fig, path)
 
@@ -253,7 +255,7 @@ def low_info_chart(comments: pd.DataFrame, path: Path) -> str | None:
         table["question"],
         color=SERIES[0],
         height=0.65,
-        label="comment dưới câu hỏi (dùng cho C+Cm)",
+        label="on questions (used in C+Cm)",
     )
     ax.barh(
         table.index,
@@ -261,20 +263,20 @@ def low_info_chart(comments: pd.DataFrame, path: Path) -> str | None:
         left=table["question"],
         color=OTHER,
         height=0.65,
-        label="comment dưới câu trả lời",
+        label="on answers",
     )
     ax.grid(axis="y", visible=False)
     for y, total in enumerate(table["total"]):
         ax.text(total, y, f" {total:,}", va="center", fontsize=8, color=INK_2)
     ax.set_xlim(0, table["total"].max() * 1.15)
-    ax.set_title("Comment ít thông tin (is_low_info), theo lý do gắn nhãn")
-    ax.set_xlabel("số comment")
+    ax.set_title("Low-information comments (is_low_info), by reason")
+    ax.set_xlabel("comments")
     ax.legend(loc="lower right", fontsize=8)
     footnote(
         fig,
-        f"Tỉ lệ bị gắn nhãn: {share['question']:.1%} comment dưới câu hỏi, {share['answer']:.1%} "
-        "dưới câu trả lời. Một comment có thể có nhiều lý do. Chỉ gắn nhãn, không loại; chưa đo "
-        "tác động lên mô hình.",
+        f"Flagged: {share['question']:.1%} of comments on questions, {share['answer']:.1%} on "
+        "answers. A comment can have several reasons. Flagged only, not dropped; the effect on "
+        "models is not measured.",
     )
     return save(fig, path)
 
@@ -289,21 +291,21 @@ def _md(headers: list[str], rows: list[list[Any]]) -> str:
 
 
 def _n(x: int) -> str:
-    return f"{x:,}".replace(",", ".")
+    return f"{x:,}"
 
 
 def _pct(x: float, digits: int = 1) -> str:
-    return f"{x * 100:.{digits}f}".replace(".", ",") + "%"
+    return f"{x * 100:.{digits}f}%"
 
 
 def tables_markdown(stats: dict[str, Any], link_leak: dict[str, Any] | None) -> str:
     """Markdown tables for the report, regenerated on every run."""
-    parts = ["# Bảng sinh tự động từ dữ liệu của lần chạy\n"]
-    parts.append(f"Nguồn: `cleaning_stats.json` (chạy lúc {stats.get('finished_at', '?')}).\n")
-    parts.append("## Số dòng qua từng bước làm sạch\n")
+    parts = ["# Tables generated from the data of the run\n"]
+    parts.append(f"Source: `cleaning_stats.json` (run finished {stats.get('finished_at', '?')}).\n")
+    parts.append("## Rows through each cleaning step\n")
     parts.append(
         _md(
-            ["Đối tượng", "Bước", "Vào", "Ra", "Bị loại", "Bị loại / vào"],
+            ["Entity", "Step", "In", "Out", "Removed", "Removed / in"],
             [
                 [
                     r["entity"],
@@ -317,25 +319,25 @@ def tables_markdown(stats: dict[str, Any], link_leak: dict[str, Any] | None) -> 
             ],
         )
     )
-    parts.append("\n\n## Thao tác theo từng dòng: sửa, gắn cờ, loại\n")
+    parts.append("\n\n## Row-level operations: modified, flagged, dropped\n")
     parts.append(
         _md(
-            ["Loại thao tác", "Đối tượng", "Nội dung", "Số dòng"],
+            ["Operation", "Entity", "What", "Rows"],
             [[r["kind"], r["entity"], r["what"], _n(r["rows"])] for r in operations(stats)],
         )
     )
     if link_leak:
-        parts.append("\n\n## Comment trỏ thẳng tới câu gốc (từ scripts/link_leak.py)\n")
+        parts.append("\n\n## Comments linking straight to the original (scripts/link_leak.py)\n")
         hit, total = link_leak["duplicates_with_leak"], link_leak["duplicates"]
         parts.append(
-            f"{_n(hit)} trên {_n(total)} câu bị đóng vì trùng ({_pct(hit / total)}) có comment "
-            "dẫn link tới đúng câu gốc của nó.\n"
+            f"{_n(hit)} of {_n(total)} questions closed as duplicates ({_pct(hit / total)}) have a "
+            "comment linking to their own original.\n"
         )
         examples = link_leak.get("examples", [])
         if examples:
             parts.append(
                 _md(
-                    ["Comment gốc (HTML)", "Sau khi làm sạch"],
+                    ["Raw comment (HTML)", "After cleaning"],
                     [
                         [e["raw"].replace("|", "\\|"), e["clean"].replace("|", "\\|")]
                         for e in examples

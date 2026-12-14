@@ -1,4 +1,4 @@
-"""Figures for the report. Labels are in Vietnamese because the report is.
+"""Figures for the report. Labels are in English so they can go on the slides as they are.
 
 Every number printed on a figure (shares, sample sizes, correlations) is computed from the data
 of the run, so the notes stay true when the data grows.
@@ -15,7 +15,8 @@ from pandas.plotting import scatter_matrix as pd_scatter_matrix
 
 from .style import DIVERGING, INK_2, MUTED, OTHER, SERIES, footnote, save
 
-ROLE_LABELS = {"duplicate": "câu bị đóng vì trùng", "other": "câu khác"}
+ROLE_LABELS = {"duplicate": "closed as duplicate", "other": "other questions"}
+SHORT_ROLE = {"duplicate": "dup.", "other": "other"}
 
 
 def _partial_last_month(ts: pd.Series) -> bool:
@@ -34,30 +35,22 @@ def monthly_counts(q: pd.DataFrame, path: Path) -> str:
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(13, 4), gridspec_kw={"width_ratios": [2.3, 1]})
     x = all_q.index.to_timestamp()
     full = slice(None, -1) if partial else slice(None)
-    ax.plot(x[full], all_q.values[full], color=SERIES[0], label="tất cả câu hỏi")
+    ax.plot(x[full], all_q.values[full], color=SERIES[0], label="all questions")
     ax.plot(x[full], dup.values[full], color=SERIES[1], label=ROLE_LABELS["duplicate"])
     if partial:
+        # Explained in the footnote, so no label can cross the lines whatever the data.
         ax.scatter(x[-1:], all_q.values[-1:], s=30, facecolors="none", edgecolors=SERIES[0])
-        ax.annotate(
-            f"tháng cuối chưa đủ (đến {ts.max():%d/%m/%Y})",
-            (x[-1], all_q.values[-1]),
-            xytext=(-230, 110),
-            textcoords="offset points",
-            fontsize=8,
-            color=INK_2,
-            arrowprops={"arrowstyle": "-", "color": MUTED},
-        )
     peak = all_q.idxmax()
     ax.annotate(
-        f"đỉnh: {all_q.max():,} câu ({peak})",
+        f"peak: {all_q.max():,} questions ({peak})",
         (peak.to_timestamp(), all_q.max()),
         xytext=(-130, -8),
         textcoords="offset points",
         fontsize=8,
         color=INK_2,
     )
-    ax.set_title("Số câu hỏi theo tháng đăng")
-    ax.set_ylabel("câu hỏi / tháng")
+    ax.set_title("Run sequence plot: questions per month")
+    ax.set_ylabel("questions per month")
     ax.legend(loc="upper left")
 
     year = ts.dt.year
@@ -70,14 +63,16 @@ def monthly_counts(q: pd.DataFrame, path: Path) -> str:
         bars[-1].set_edgecolor("#fcfcfb")
         labels[-1] += "*"
     ax2.set_xticks(range(len(labels)), labels, rotation=90, fontsize=8)
-    ax2.set_title("Tỉ lệ câu bị đóng vì trùng theo năm")
-    ax2.set_ylabel("% số câu trong năm")
+    ax2.set_title("Share closed as duplicate, per year")
+    ax2.set_ylabel("% of the year's questions")
     note = (
-        "Mẫu chọn qua seed vote cao và các câu liên kết tới chúng: số câu theo năm và tỉ lệ câu "
-        "trùng phản ánh một phần cách thu thập, không chỉ hoạt động thật của Stack Overflow."
+        "Sampled through top-voted seeds and the questions linking to them: counts per year and "
+        "the duplicate share partly reflect how the data was collected, not only Stack Overflow."
     )
+    if partial:
+        note += f"\n○ Last month, incomplete (to {ts.max():%d %b %Y}), not joined to the line."
     if last_year_partial:
-        note += f" (*) Năm cuối chỉ đến {ts.max():%d/%m}."
+        note += f" (*) Last year only to {ts.max():%d %b}."
     footnote(fig, note)
     return save(fig, path)
 
@@ -96,14 +91,14 @@ def top_tags(q: pd.DataFrame, path: Path, n: int = 20, main_tag: str = "python")
     for y, v in enumerate(top.values):
         ax.text(v, y, f" {v:,} ({v / total:.1%})", va="center", fontsize=8, color=INK_2)
     ax.set_xlim(0, top.values.max() * 1.22)
-    ax.set_title(f"{n} tag phổ biến nhất (không tính {main_tag})")
-    ax.set_xlabel("số câu hỏi")
+    ax.set_title(f"Bar chart: {n} most common tags (without {main_tag})")
+    ax.set_xlabel("questions")
     footnote(
         fig,
-        f"Tag {main_tag} có ở {main_share:.1%} câu. {without_main:.1%} câu không gắn tag này, "
-        "nhiều câu trong số đó vẫn là câu Python gắn tag phiên bản hoặc thư viện (python-3.x, "
-        f"django, pandas…).\nCó {len(counts):,} tag khác nhau, {singles:.0%} trong số đó chỉ xuất "
-        "hiện ở một câu.",
+        f"{main_tag} is on {main_share:.1%} of questions. {without_main:.1%} do not carry it, "
+        "many of them Python questions tagged with a version or a library (python-3.x, "
+        f"django, pandas...).\n{len(counts):,} distinct tags, {singles:.0%} of them used by a "
+        "single question.",
     )
     return save(fig, path)
 
@@ -117,7 +112,7 @@ def _log_hist(ax, values: pd.Series, title: str, xlabel: str) -> None:
     ax.text(
         values.median(),
         ax.get_ylim()[1] * 0.92,
-        f" trung vị {values.median():g}",
+        f" median {values.median():g}",
         color=INK_2,
         fontsize=8,
     )
@@ -125,61 +120,25 @@ def _log_hist(ax, values: pd.Series, title: str, xlabel: str) -> None:
     ax.set_xlabel(xlabel)
 
 
-def _integer_log_bins(largest: float, n: int = 36) -> np.ndarray:
-    """Log-spaced bin edges on whole numbers: counts of words are integers, and bins narrower
-    than one word make a comb of empty and full bars at the small end."""
-    return np.unique(np.round(np.logspace(0, np.log10(largest + 1), n)))
-
-
-def _log_hist_by_type(ax, c: pd.DataFrame, title: str, xlabel: str) -> None:
-    """Comment length for the two kinds of comment, as shapes (density) so sizes do not matter."""
-    kinds = [
-        ("question", "dưới câu hỏi (C+Cm)", SERIES[0]),
-        ("answer", "dưới câu trả lời", OTHER),
-    ]
-    bins = _integer_log_bins(max(c["words"].max(), 10))
-    for kind, label, color in kinds:
-        v = c.loc[(c["post_type"] == kind) & (c["words"] > 0), "words"]
-        ax.hist(
-            v,
-            bins=bins,
-            histtype="step",
-            linewidth=2,
-            color=color,
-            density=True,
-            label=f"{label}: trung vị {v.median():g} từ",
-        )
-    ax.set_xscale("log")
-    ax.set_title(title, fontsize=10)
-    ax.set_xlabel(xlabel)
-    ax.set_ylim(0, ax.get_ylim()[1] * 1.3)  # room above the curves for the legend
-    ax.legend(fontsize=7.5, loc="upper right")
-
-
-def histograms(q: pd.DataFrame, c: pd.DataFrame, path: Path) -> str:
-    fig, axes = plt.subplots(2, 2, figsize=(10, 6.5))
-    _log_hist(axes[0, 0], q["body_words"], "Độ dài body câu hỏi (không tính code)", "số từ (log)")
-    _log_hist(axes[0, 1], q["title_chars"], "Độ dài tiêu đề", "số ký tự (log)")
-    _log_hist_by_type(axes[1, 0], c, "Độ dài comment", "số từ (log)")
-    counts = q["comment_count"].clip(upper=15)
-    axes[1, 1].bar(
-        counts.value_counts().sort_index().index,
-        counts.value_counts().sort_index().values,
-        color=SERIES[0],
-        width=0.8,
-    )
-    axes[1, 1].set_title("Số comment dưới mỗi câu hỏi (15 = 15 trở lên)", fontsize=10)
-    axes[1, 1].set_xlabel("số comment")
-    for ax in (axes[0, 0], axes[0, 1], axes[1, 1]):
-        ax.set_ylabel("số lượng")
-    axes[1, 0].set_ylabel("mật độ")
-    fig.suptitle("Phân phối đơn biến (histogram)", fontweight="bold")
+def histograms(q: pd.DataFrame, path: Path) -> str:
+    """Lengths of the question and the number of comments under it, one variable at a time."""
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+    _log_hist(axes[0], q["body_words"], "Question body length (code excluded)", "words (log)")
+    _log_hist(axes[1], q["title_chars"], "Title length", "characters (log)")
+    counts = q["comment_count"].clip(upper=15).value_counts().sort_index()
+    axes[2].bar(counts.index, counts.values, color=SERIES[0], width=0.8)
+    axes[2].set_title("Comments per question (15 = 15 or more)", fontsize=10)
+    axes[2].set_xlabel("comments")
+    axes[2].set_xticks(range(0, 16, 3))
+    for ax in axes:
+        ax.set_ylabel("questions")
+    fig.suptitle("Histograms: one variable at a time", fontweight="bold")
     fig.tight_layout()
     footnote(
         fig,
-        "Số comment mỗi câu chỉ tính comment dưới câu hỏi. Độ dài comment vẽ dạng mật độ để so "
-        f"hình dạng hai loại (dưới câu hỏi n = {int((c['post_type'] == 'question').sum()):,}; "
-        f"dưới câu trả lời n = {int((c['post_type'] == 'answer').sum()):,}).",
+        "Lengths on a log scale because they are right-skewed. Comments per question counts "
+        f"comments on the question only; {int((q['comment_count'] == 0).sum()):,} questions "
+        "have none.",
     )
     return save(fig, path)
 
@@ -190,7 +149,7 @@ def box_by_role(q: pd.DataFrame, roles: list[str], path: Path) -> str:
     for ax, col, label in zip(
         axes,
         ["comment_count", "body_words", "score"],
-        ["số comment", "số từ trong body", "điểm (symlog)"],
+        ["comments", "words in body", "score (symlog)"],
         strict=True,
     ):
         data = [q.loc[q["role"] == r, col] for r in roles]
@@ -215,15 +174,13 @@ def box_by_role(q: pd.DataFrame, roles: list[str], path: Path) -> str:
             ax.set_yscale("symlog")
         ax.set_title(label, fontsize=10)
         ax.tick_params(axis="x", labelsize=8)
-    fig.suptitle(
-        "Box plot theo vai trò của câu hỏi (◆ = trung bình, không vẽ outlier)", fontweight="bold"
-    )
+    fig.suptitle("Box plot by question type (◆ = mean, outliers not drawn)", fontweight="bold")
     fig.tight_layout()
     footnote(
         fig,
-        f'Không vẽ outlier; điểm lớn nhất là {int(q["score"].max()):,}. "Câu khác" gồm cả các câu '
-        "gốc nổi tiếng (không còn phân biệt được sau khi bỏ cặp trùng), nên điểm của nhóm này bị "
-        "kéo lên.",
+        f'Outliers not drawn; the top score is {int(q["score"].max()):,}. "Other questions" '
+        "include the popular originals (the clean data has no duplicate pairs), which pulls the "
+        "scores of that group up.",
     )
     return save(fig, path)
 
@@ -254,15 +211,15 @@ def scatter_score_views(
         )
     ax.set_xscale("log")
     ax.set_yscale("symlog")
-    ax.set_xlabel("lượt xem (log)")
-    ax.set_ylabel("điểm (symlog)")
-    ax.set_title(f"Điểm và lượt xem ({len(qs):,} câu ngẫu nhiên trong {n_total:,})")
+    ax.set_xlabel("views (log)")
+    ax.set_ylabel("score (symlog)")
+    ax.set_title(f"Scatter plot: score vs. views ({len(qs):,} random of {n_total:,})")
     ax.legend(markerscale=2)
     footnote(
         fig,
-        f"Hình vẽ {len(qs):,} câu ngẫu nhiên; hệ số tính trên toàn bộ {n_total:,} câu: Spearman "
-        f"ρ = {rho:.2f}.\n{n_one_view:,} câu có lượt xem bằng 1 (cụm sát mép trái, chưa rõ nguyên "
-        "nhân). Tương quan không phải nhân quả: câu càng cũ càng tích lũy cả điểm và lượt xem.",
+        f"{len(qs):,} random questions drawn; the coefficient uses all {n_total:,}: Spearman "
+        f"ρ = {rho:.2f}.\n{n_one_view:,} questions have exactly 1 view (left edge, cause "
+        "unknown). Correlation is not causation: older questions collect both votes and views.",
     )
     return save(fig, path)
 
@@ -283,7 +240,7 @@ def scatter_matrix(qs: pd.DataFrame, columns: list[str], path: Path) -> str:
         ax.xaxis.label.set_size(8)
         ax.yaxis.label.set_size(8)
     fig = axes[0, 0].get_figure()
-    fig.suptitle(f"Scatterplot matrix (log1p, {len(qs):,} câu hỏi)", fontweight="bold")
+    fig.suptitle(f"Scatterplot matrix (log1p, {len(qs):,} questions)", fontweight="bold")
     return save(fig, path)
 
 
@@ -306,12 +263,12 @@ def correlation_heatmap(corr: pd.DataFrame, path: Path) -> str:
                 color="#ffffff" if abs(v) > 0.6 else INK_2,
             )
     fig.colorbar(im, ax=ax, shrink=0.8)
-    ax.set_title("Tương quan Spearman giữa các biến số")
+    ax.set_title("Spearman correlation between numeric variables")
     footnote(
         fig,
-        "Hệ số tương quan hạng Spearman (từ −1 đến 1), tính trên toàn bộ câu hỏi. comment_count "
-        "chỉ tính comment dưới câu hỏi.\nHệ số dưới 0,2 là rất yếu dù có ý nghĩa thống kê; hình "
-        "không cho biết nội dung comment có giúp gợi ý đúng hơn hay không.",
+        "Spearman rank correlation (-1 to 1) over all questions. comment_count counts comments "
+        "on the question only.\nBelow 0.2 is very weak even when significant; the figure does not "
+        "say whether the content of comments improves recommendations.",
     )
     return save(fig, path)
 
@@ -321,24 +278,25 @@ def svd_scatter(
 ) -> str:
     """SVD projection coloured by the main library tag (3 slots + grey for the rest)."""
     main = ["pandas", "django", "numpy"]
-    label = qs["tags"].map(lambda tags: next((t for t in main if t in tags), "khác")).to_numpy()
+    label = qs["tags"].map(lambda tags: next((t for t in main if t in tags), "other")).to_numpy()
     fig, ax = plt.subplots(figsize=(7.5, 6))
     ax.scatter(
-        *two_d[label == "khác"].T, s=5, alpha=0.35, color=OTHER, edgecolors="none", label="khác"
+        *two_d[label == "other"].T, s=5, alpha=0.35, color=OTHER, edgecolors="none", label="other"
     )
     for tag, color in zip(main, SERIES[:3], strict=True):
         ax.scatter(
             *two_d[label == tag].T, s=6, alpha=0.6, color=color, edgecolors="none", label=tag
         )
-    ax.set_xlabel("thành phần SVD 1")
-    ax.set_ylabel("thành phần SVD 2")
-    ax.set_title(f"TF-IDF chiếu xuống 2 chiều bằng SVD ({len(qs):,} câu hỏi)")
+    ax.set_xlabel("SVD component 1")
+    ax.set_ylabel("SVD component 2")
+    ax.set_title(f"SVD: TF-IDF projected to 2 dimensions ({len(qs):,} questions)")
     ax.legend(markerscale=3)
     footnote(
         fig,
-        f"Hai chiều chỉ giữ {explained:.1%} phương sai; ma trận TF-IDF {len(qs):,} câu × "
-        f"{n_terms:,} từ. Hai chấm gần nhau trên hình chưa chắc gần nhau trong không gian gốc.\n"
-        "Màu theo thứ tự ưu tiên pandas, django, numpy (câu có nhiều tag lấy màu của tag đầu).",
+        f"Two dimensions keep only {explained:.1%} of the variance; TF-IDF matrix of "
+        f"{len(qs):,} questions × {n_terms:,} terms. Dots close on the figure may be far apart in "
+        "the full space.\nColour by priority pandas, django, numpy (a question with several of "
+        "them takes the first).",
     )
     return save(fig, path)
 
@@ -348,14 +306,110 @@ def elbow(inertia: dict[int, float], path: Path) -> str:
     ks = list(inertia)
     vals = list(inertia.values())
     ax.plot(ks, vals, color=SERIES[0], marker="o", markersize=5)
-    ax.set_xlabel("số cụm k")
+    ax.set_xlabel("number of clusters k")
     ax.set_ylabel("inertia")
-    ax.set_title("K-means: phương pháp khuỷu tay (elbow)")
+    ax.set_title("K-means: elbow method")
     steps = [(a - b) / a for a, b in zip(vals, vals[1:], strict=False)]
     total = (vals[0] - vals[-1]) / vals[0]
     footnote(
         fig,
-        f"Mỗi cụm thêm vào giảm inertia {min(steps):.1%} đến {max(steps):.1%}; "
-        f"tổng giảm {total:.1%} từ k = {ks[0]} đến {ks[-1]}.",
+        f"Each extra cluster lowers inertia by {min(steps):.1%} to {max(steps):.1%}; "
+        f"{total:.1%} in total from k = {ks[0]} to {ks[-1]}.",
+    )
+    return save(fig, path)
+
+
+def group_profile(
+    q: pd.DataFrame, columns: list[str], roles: list[str]
+) -> dict[str, dict[str, dict[str, float]]]:
+    """Per column and role: Q1, median and Q3 of the raw value, and of its percentile rank among
+    all questions (0 = lowest, 1 = highest). The rank puts variables of different units on one
+    0-1 scale without a log transform, and ties (many zeros) share their average rank."""
+    ranks = q[columns].rank(pct=True)
+    out: dict[str, dict[str, dict[str, float]]] = {}
+    for col in columns:
+        out[col] = {}
+        for role in roles:
+            mask = q["role"] == role
+            raw, rank = q.loc[mask, col], ranks.loc[mask, col]
+            out[col][role] = {
+                "q1": float(raw.quantile(0.25)),
+                "median": float(raw.median()),
+                "q3": float(raw.quantile(0.75)),
+                "rank_q1": float(rank.quantile(0.25)),
+                "rank_median": float(rank.median()),
+                "rank_q3": float(rank.quantile(0.75)),
+            }
+    return out
+
+
+def _compact(value: float) -> str:
+    if abs(value) >= 1000:
+        return f"{value:,.0f}"
+    return f"{value:g}" if float(value).is_integer() else f"{value:.1f}"
+
+
+def parallel_coordinates(
+    profile: dict[str, dict[str, dict[str, float]]],
+    labels: dict[str, str],
+    roles: list[str],
+    path: Path,
+    *,
+    n_by_role: dict[str, int],
+) -> str:
+    """Do duplicate questions look different from the others on several variables at once?
+
+    One line per role (the group median), a band from Q1 to Q3. 93k lines would be one blot, so
+    the groups are summarised; each axis is the percentile rank among all questions.
+    """
+    columns = list(profile)
+    x = np.arange(len(columns))
+    colors = dict(zip(roles, [SERIES[1], SERIES[0]], strict=True))
+    fig, ax = plt.subplots(figsize=(11, 5.5))
+    for role in roles:
+        color = colors[role]
+        median = [profile[c][role]["rank_median"] for c in columns]
+        ax.fill_between(
+            x,
+            [profile[c][role]["rank_q1"] for c in columns],
+            [profile[c][role]["rank_q3"] for c in columns],
+            color=color,
+            alpha=0.15,
+            linewidth=0,
+        )
+        ax.plot(
+            x,
+            median,
+            "-o",
+            color=color,
+            label=f"{ROLE_LABELS[role]} ({n_by_role[role]:,})",
+        )
+    for pos in x:
+        ax.axvline(pos, color=MUTED, linewidth=0.8, zorder=0)
+    ax.set_xticks(x)
+    ax.set_xticklabels(
+        [
+            labels[c]
+            + "\n"
+            + "\n".join(f"{SHORT_ROLE[r]} {_compact(profile[c][r]['median'])}" for r in roles)
+            for c in columns
+        ],
+        fontsize=9,
+    )
+    ax.set_ylim(-0.02, 1.02)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax.set_ylabel("percentile rank among all questions")
+    ax.grid(False)
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_visible(False)
+    ax.set_title("Parallel coordinates: duplicates vs. other questions")
+    ax.legend(loc="upper center", ncol=2)
+    footnote(
+        fig,
+        "Lines are group medians, bands span Q1 to Q3. Each axis is the percentile rank among "
+        "all questions (0% = lowest); numbers under the names are the raw medians.\nVariables "
+        "with many ties (score, comments) can share a median while their tails differ: see "
+        "figure 4. Only neighbouring axes can be compared.",
     )
     return save(fig, path)

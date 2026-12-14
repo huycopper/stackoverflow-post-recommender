@@ -75,7 +75,7 @@ Cập nhật lần cuối: **19/11/2026**. Ngày báo cáo tiến độ và báo
 - [x] Các bước làm sạch và `cleaning_stats.json`. (Nguyễn Huy, 13/11/2026: xem D18 trong [decisions.md](decisions.md))
 - [x] Ghép `documents.json` và `documents.parquet` theo [04](04_data_contract.md) mục 3. (Nguyễn Huy)
 - [x] EDA và biểu đồ trong `reports/eda/`. (Nguyễn Huy)
-- [x] Chạy lại làm sạch và link-leak trên bản 300 trang seed (21/11/2026): 310.722 câu sạch. (Nguyễn Huy)
+- [x] Chạy lại làm sạch, link-leak và EDA trên bản 300 trang seed (21/11/2026): 310.722 câu sạch, báo cáo `reports/eda/README.md` viết lại theo số mới. (Nguyễn Huy)
 
 ## Giai đoạn 3: Nộp bài
 

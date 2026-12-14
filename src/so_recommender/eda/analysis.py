@@ -19,8 +19,10 @@ from .figures import (
     box_by_role,
     correlation_heatmap,
     elbow,
+    group_profile,
     histograms,
     monthly_counts,
+    parallel_coordinates,
     scatter_matrix,
     scatter_score_views,
     svd_scatter,
@@ -42,6 +44,17 @@ NUMERIC = [
     "code_blocks",
     "n_tags",
 ]
+
+# Axes of the parallel-coordinates figure. Fixed order, so a rerun on more data stays comparable.
+PARALLEL = ["view_count", "score", "answer_count", "body_words", "comment_count", "n_tags"]
+PARALLEL_LABELS = {
+    "view_count": "views",
+    "score": "score",
+    "answer_count": "answers",
+    "body_words": "body words",
+    "comment_count": "comments",
+    "n_tags": "tags",
+}
 
 VARIABLE_TYPES = {
     "question_id": "identifier",
@@ -131,7 +144,7 @@ def run_eda(
 
     figs.append(monthly_counts(q, figures / "fig01_questions_per_month.png"))
     figs.append(top_tags(q, figures / "fig02_top_tags.png"))
-    figs.append(histograms(q, c, figures / "fig03_histograms.png"))
+    figs.append(histograms(q, figures / "fig03_histograms.png"))
     figs.append(box_by_role(q, ROLES, figures / "fig04_boxplots_by_role.png"))
 
     # 3. Relationships between variables.
@@ -164,6 +177,18 @@ def run_eda(
     corr = q[NUMERIC].corr(method="spearman").round(3)
     report["spearman_correlation"] = corr.to_dict()
     figs.append(correlation_heatmap(corr, figures / "fig07_correlation.png"))
+
+    profile = group_profile(q, PARALLEL, ROLES)
+    report["group_profile"] = profile
+    figs.append(
+        parallel_coordinates(
+            profile,
+            PARALLEL_LABELS,
+            ROLES,
+            figures / "fig14_parallel_coordinates.png",
+            n_by_role={r: int((q["role"] == r).sum()) for r in ROLES},
+        )
+    )
 
     # 4. Structure in the text.
     log.info("SVD and k-means on %d questions", len(qs))
