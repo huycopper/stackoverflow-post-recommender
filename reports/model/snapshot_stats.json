@@ -1,0 +1,8 @@
+{
+  "cutoff": "2023-07-06 23:38:41+00:00",
+  "comments_used_in_cm": 726970,
+  "comments_written_after_cutoff": 33473,
+  "questions_where_docsnap_differs_from_cm": 10390,
+  "test_queries": 6816,
+  "test_queries_asked_after_cutoff": 3696
+}

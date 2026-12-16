@@ -77,6 +77,15 @@ Cập nhật lần cuối: **19/11/2026**. Ngày báo cáo tiến độ và báo
 - [x] EDA và biểu đồ trong `reports/eda/`. (Nguyễn Huy)
 - [x] Chạy lại làm sạch, link-leak và EDA trên bản 300 trang seed (21/11/2026): 310.722 câu sạch, báo cáo `reports/eda/README.md` viết lại theo số mới. (Nguyễn Huy)
 
+## Giai đoạn 2b: Model (D19, từ 10/12/2026)
+
+- [x] Thiết kế lại cách đánh giá và code `so_recommender.models.contrastive` ([11](11_model.md)). (Nguyễn Huy)
+- [x] Chạy `prepare`, BM25 và e5 nguyên bản (10/12/2026, kết quả ở `reports/model/`). (Nguyễn Huy)
+- [x] Fine-tune `c` và `cm`, 3 seed, và hai ablation (11/12/2026; seed 13 trên Colab, còn lại trên máy cá nhân). (Nguyễn Huy)
+- [x] Báo cáo kết quả: bảng, bootstrap, kiểm tra cắt comment theo thời gian (D20, `reports/model/`). (Nguyễn Huy)
+- [ ] Phân tích lỗi: xem ví dụ query mà comment làm tốt lên hoặc kém đi (`scripts/model_examples.py`). (Nguyễn Huy)
+- [ ] Thống nhất với Hung dùng bộ số nào trong báo cáo cuối. (Nguyễn Huy)
+
 ## Giai đoạn 3: Nộp bài
 
 - [ ] Báo cáo viết, đủ các mục ở [02](02_course_requirements.md). (báo cáo)

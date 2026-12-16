@@ -1,0 +1,44 @@
+{
+  "split": {
+    "pairs": 76406,
+    "queries": 68151,
+    "train": {
+      "queries": 54519,
+      "closed_from": "2009-02-07 23:12:19+00:00",
+      "closed_to": "2022-08-08 04:50:13+00:00",
+      "links": 60589
+    },
+    "val": {
+      "queries": 6816,
+      "closed_from": "2022-08-08 05:34:19+00:00",
+      "closed_to": "2023-07-06 23:36:38+00:00",
+      "links": 7976,
+      "queries_with_original_seen_in_train": 5811
+    },
+    "test": {
+      "queries": 6816,
+      "closed_from": "2023-07-06 23:38:41+00:00",
+      "closed_to": "2026-11-13 20:47:38+00:00",
+      "links": 7841,
+      "queries_with_original_seen_in_train": 5387
+    },
+    "train_pairs_used": 58052,
+    "val_pairs_used": 7818
+  },
+  "texts": {
+    "questions": 310722,
+    "question_comments": 777323,
+    "comments_dropped_written_after_closure": 50353,
+    "questions_with_comments_used": 217534,
+    "content_truncated": 9081,
+    "comments_truncated_among_with_comments": 66889,
+    "questions_where_cm_info_differs_from_cm": 23818,
+    "questions_where_cm_nolink_differs_from_cm": 69323,
+    "comments_on_queries": 163854,
+    "comments_on_queries_dropped_after_closure": 50294
+  },
+  "hard_negatives": {
+    "train_queries": 54519,
+    "with_enough": 54516
+  }
+}

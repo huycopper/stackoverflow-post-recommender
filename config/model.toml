@@ -1,0 +1,53 @@
+# Settings for `python -m so_recommender.models.contrastive`. Paths are relative to the repo root.
+# Design and reasons: docs/11_model.md and decision D19 in docs/decisions.md.
+
+[paths]
+clean_dir = "data/clean"
+out_dir = "data/model"          # split, texts, embeddings, rankings (not committed)
+reports_dir = "reports/model"   # metrics and stats that go into the report (committed)
+
+[split]
+# Duplicate questions are split by the date they were closed: the last test_frac go to test,
+# the val_frac before them to val, the rest to train. Mirrors use: learn from past closures,
+# recommend for new questions.
+val_frac = 0.1
+test_frac = 0.1
+
+[text]
+# Token budgets are counted with the encoder's tokenizer. C gets content_tokens of title and
+# body; C+Cm gets the same content plus up to comment_tokens of comments, so the two inputs
+# differ only by the comments. prefix + special tokens + separator fit in the remainder.
+tokenizer = "intfloat/e5-small-v2"
+content_tokens = 376
+comment_tokens = 128
+include_code = false            # body text only, code blocks left out (as in documents)
+
+[encoder]
+base_model = "intfloat/e5-small-v2"
+# e5 needs a prefix; "query: " on both sides is its recipe for symmetric tasks such as
+# finding paraphrases or duplicate questions.
+prefix = "query: "
+max_seq_length = 512
+batch_size = 128
+
+[train]
+seeds = [13, 42, 87]
+epochs = 2
+batch_size = 64
+# Pairs per forward pass inside a batch (GradCache); changes memory use only, not the result.
+mini_batch_size = 16
+learning_rate = 3e-5
+warmup_ratio = 0.1
+# Hard negatives per pair, mined with BM25 among posts that are not linked to the query.
+hard_negatives = 1
+hard_negative_depth = 30
+eval_steps = 250
+# Model selection on val: a fixed sample of val queries against their originals plus random posts.
+val_queries = 2000
+val_distractors = 30000
+
+[eval]
+ks = [1, 5, 10, 20, 100]
+depth = 100                     # rankings keep the top `depth` posts per query
+bootstrap_samples = 10000
+bootstrap_seed = 0

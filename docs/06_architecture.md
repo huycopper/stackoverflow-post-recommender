@@ -27,7 +27,8 @@ documents.json, documents.parquet, reports/eda/
 ├── src/so_recommender/
 │   ├── collect/          # gọi API, lưu raw          (ETL)
 │   ├── clean/            # 5 bước làm sạch, ghép documents (ETL)
-│   └── eda/              # phân tích khám phá         (ETL)
+│   ├── eda/              # phân tích khám phá         (ETL)
+│   └── model/            # chia tập, BM25, e5, fine-tune, đánh giá (11)
 ├── notebooks/            # EDA, phân tích kết quả
 ├── tests/                # pytest
 ├── data/                 # KHÔNG commit (raw/, clean/)
@@ -58,6 +59,14 @@ Môn học bắt buộc khai báo mọi thư viện, model và code có sẵn tr
 | matplotlib | Vẽ biểu đồ EDA | eda |
 | scikit-learn | TF-IDF, SVD, k-means trong EDA | eda |
 | tzdata | Dữ liệu múi giờ cho timestamp UTC trên Windows | explore |
+| PyTorch | Tính toán trên GPU: encode, tìm cosine trên toàn kho, fine-tune | model |
+| Hugging Face transformers | Tokenizer đếm token để cắt văn bản; nền của sentence-transformers | model |
+| sentence-transformers | Encode câu hỏi, fine-tune với MultipleNegativesRankingLoss, đánh giá trên val | model |
+| Hugging Face datasets, accelerate | Đưa dữ liệu train vào trainer của sentence-transformers | model |
+| bm25s | BM25 trên toàn kho, tìm hard negative | model |
+| numpy | Mảng embedding, bootstrap | model |
+| Model `intfloat/e5-small-v2` (Wang và cộng sự, 2022) | Encoder có sẵn, dùng nguyên bản và fine-tune | model |
+| Google Colab (GPU T4), máy cá nhân (RTX 4050) | Chạy fine-tune và encode | model |
 | pytest | Test | dev |
 | ruff | Lint, format | dev |
 | uv | Quản lý môi trường | dev |

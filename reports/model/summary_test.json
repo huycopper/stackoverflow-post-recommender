@@ -1,0 +1,13 @@
+{
+  "split": "test",
+  "queries": 6816,
+  "queries_with_comments": 4166,
+  "queries_original_seen": 5387,
+  "systems": [
+    "bm25",
+    "e5_ft_s13",
+    "e5_ft_s42",
+    "e5_ft_s87",
+    "e5_zero"
+  ]
+}

@@ -132,6 +132,43 @@ Mỗi quyết định ghi: **ngày, quyết định, lý do, người chốt**. 
 - **Tính cả `exact duplicate` là câu trùng (25/11/2026).** `exact duplicate` là tên cũ (đến khoảng 2013) của lý do đóng "Duplicate". Trước đây `[duplicates].closed_reasons` chỉ có `Duplicate`, nên 1.704 câu `exact duplicate` bị tính là "câu khác" trong EDA và không có trong file cặp trùng, dù cả 1.711 câu loại này trong raw đều có `closed_details.original_questions`. Nay thêm vào `config/clean.toml`; `scripts/link_leak.py` dùng cột `is_closed_duplicate` thay vì so chuỗi, `scripts/duplicate_pairs.py` dùng cùng danh sách. Kết quả: 68.265 câu trùng (22,0%, trước 66.561), 77.157 cặp (76.427 cặp có cả hai đầu), link-leak 7.027 câu (10,3%). Luật lọc và số dòng các bảng không đổi; không cần thu thập lại. Hạn chế: bộ thu thập (`collect`) chỉ lấy câu gốc cho `closed_reason == "Duplicate"`, nên 138 trên 1.868 cặp `exact duplicate` có câu gốc không có trong raw; muốn đủ thì sửa bộ thu thập.
 - **Người chốt:** Nguyễn Huy.
 
+### D19. Làm lại phần model trong repo này, đánh giá bằng câu trùng thật (10/12/2026)
+- **Quyết định:** mở rộng phạm vi của repo sang phần model, thay cho phần "chỉ làm sạch và EDA" của D17. Code ở `src/so_recommender/models/contrastive/`, cấu hình `config/model.toml`, mô tả ở [11_model](11_model.md). Không dùng lại pipeline của Hung (repo `NLightBKA/SER`).
+- **Lý do:** khi đọc báo cáo và code của Hung (10/12/2026) thấy các vấn đề làm kết luận "comment có giúp không" chưa đứng được:
+  - Đáp án đánh giá do một model teacher tự chấm, và teacher không đọc comment.
+  - Chỉ xếp hạng trong vài chục ứng viên cho sẵn, không tìm trên toàn bộ kho.
+  - e5 gốc được cho đọc comment, nhưng không có bản e5 gốc không comment để so với `C`.
+  - Hàm `clean_text` xóa nhầm chữ dạng `<...>` ở 4.930 câu (1,6%).
+  - Comment bị cắt ở 256 token.
+  - Train dừng ở khoảng nửa epoch, không có khoảng tin cậy.
+- **Cách làm:**
+  - **Đáp án là cặp câu trùng do người dùng Stack Overflow đánh dấu:** 76.427 cặp có cả hai câu trong dữ liệu sạch.
+  - **Query** là câu bị đóng vì trùng. Câu liên quan là các câu gốc của nó. Tìm trên toàn bộ 310.722 câu.
+  - **Câu cách query hoặc câu gốc của nó một liên kết** (câu trùng khác của cùng câu gốc...) bị bỏ khỏi bảng xếp hạng khi chấm, không tính đúng cũng không tính sai.
+  - **Chia theo ngày đóng câu:** 80% đóng sớm nhất để train, 10% tiếp theo để val, 10% đóng muộn nhất để test. Không chia theo nhóm câu trùng được, vì một nhóm liên thông chứa 39.637 câu và 42.056 trên 76.427 cặp (55%). Chia theo thời gian cũng giống lúc dùng thật: học từ các lần đóng câu trước, gợi ý cho câu mới.
+  - **Bỏ khỏi train mọi cặp có một đầu là query của val hoặc test.**
+  - **Comment của câu bị đóng vì trùng chỉ lấy loại viết trước lúc đóng.** Đo ngày 10/12/2026: 50.220 trên 163.854 comment dưới câu trùng (30,6%) viết sau lúc đóng, có câu nói thẳng tới câu gốc ("added answer to dupe", "Details … are in the duplicate"). Câu hỏi mới không có những comment này.
+  - **`C` và `C+Cm` có cùng ngân sách chữ:** `C` là tiêu đề + nội dung, cắt ở 376 token. `C+Cm` là đúng chuỗi đó, thêm tối đa 128 token comment. Hai cấu hình chỉ khác nhau ở comment. Thêm hai cấu hình ablation: `C+Cm` bỏ comment `is_low_info`, và `C+Cm` bỏ comment có `[link]`. Lý do cho cấu hình thứ hai: 21% query test có comment đã dán link trước lúc đóng, tức là có người đã tìm hộ câu gốc.
+  - **Hệ thống so sánh:** BM25; e5-small-v2 nguyên bản; e5-small-v2 fine-tune trên cặp trùng của tập train (multiple negatives ranking loss, 1 hard negative từ BM25), 3 seed. Bỏ teacher.
+  - **Chỉ số:** MRR@10, Recall@1/5/10/20/100, nDCG@10. So `C+Cm` với `C` bằng bootstrap ghép cặp theo query, khoảng tin cậy 95%. Tách riêng các query có comment và các query có câu gốc từng xuất hiện trong train.
+- **Hệ quả:**
+  - AGENTS.md bỏ quy tắc "không chia tập, không train model".
+  - Việc chạy train và encode toàn bộ kho làm trên Google Colab (GPU T4).
+  - Nhóm cần thống nhất dùng bộ số nào trong báo cáo cuối, tránh hai bộ số mâu thuẫn.
+- **Người chốt:** Nguyễn Huy.
+
+### D20. Đo ảnh hưởng của comment "từ tương lai" ở các câu trong kho (11/12/2026)
+- **Quyết định:** giữ nguyên cách chia tập, đáp án và chỉ số của D19. Thêm một phép đánh giá cắt theo thời gian, và khi viết kết luận phải nêu cả số đầy đủ lẫn số đã cắt.
+- **Lý do:** đo ngày 11/12/2026, 27,9% comment dưới các câu gốc của tập test được viết sau khi query được đăng. D19 chỉ lọc comment theo thời gian ở phía query.
+- **Cách làm:**
+  - Thêm văn bản `cm_docsnap`: như `cm`, nhưng chỉ giữ comment viết trước ngày bắt đầu tập test (06/07/2023). Cấu hình `cm_snap` (query `cm`) và `cmd_snap` (query `c`) dùng văn bản này cho kho.
+  - Chấm thêm trên nhóm query đăng sau ngày đó (3.696 trên 6.816). Với nhóm này, kho không có comment nào viết sau query.
+  - Ablation và các cấu hình một seed được so ghép cặp với `c` **cùng seed**.
+- **Kết quả (MRR@10, `cm` trừ `c`, 3 seed):** toàn bộ query +0,028; query sau 06/07/2023 +0,023; thêm cắt comment của kho +0,019; thêm query không comment +0,010. Cả bốn đều có khoảng tin cậy 95% nằm trên 0.
+- **Giới hạn:** chỉ cắt lúc đánh giá, lúc train model vẫn đọc mọi comment.
+- **Hệ quả:** train seed 42, 87 và hai ablation chạy trên máy cá nhân (RTX 4050) thay vì Colab, vì Colab hết hạn mức GPU.
+- **Người chốt:** Nguyễn Huy.
+
 ## Câu hỏi mở
 
 | # | Câu hỏi | Ai chốt | Trạng thái |
