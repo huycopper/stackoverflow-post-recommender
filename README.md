@@ -108,3 +108,39 @@ uv run python -m so_recommender.explore excel     # data/flat -> data/exports/ex
   - Thống kê trên **toàn bộ** dữ liệu: số comment và số câu trả lời trên mỗi câu hỏi, độ dài, dấu hiệu chất lượng, comment lộ đáp án, năm đăng, tag, kích thước nhóm trùng.
   - Các mẫu ngẫu nhiên để đọc: cặp trùng đặt cạnh câu gốc, comment lộ đáp án, comment bình thường, câu hỏi. Mẫu dùng seed cố định (`--seed 42`) nên xuất lại vẫn ra đúng mẫu đó.
 - `data/` không có trong git. Dữ liệu gửi cho bên làm sạch là file zip của `data/raw/`, gửi qua Drive (D15). File Excel gửi kèm để xem nhanh.
+
+## Model: hai hướng cho cùng một bài toán
+
+Cả hai hướng dùng chung dữ liệu ở trên và nằm trong `src/so_recommender/models/`. Dữ liệu và trọng số của model nằm trong `data/`, không commit.
+
+| | Hướng A: distillation | Hướng B: contrastive |
+|---|---|---|
+| Code | `src/so_recommender/models/distillation/` | `src/so_recommender/models/contrastive/` |
+| Người viết | Hung Tran (nhập từ [NLightBKA/SER](https://github.com/NLightBKA/SER), commit `dd20523`) | Nguyễn Huy |
+| Tín hiệu học | Điểm cosine do model thầy `bge-base-en-v1.5` chấm | Link trùng do người dùng Stack Overflow đánh dấu |
+| Đánh giá | Spearman, P/R/NDCG@K trên candidate pool | MRR@10, Recall@K trên toàn bộ corpus |
+| Notebook Colab | `notebooks/distillation_colab.ipynb` (bản gốc, viết cho repo SER) | `notebooks/model_colab.ipynb` |
+
+Chạy test của cả project:
+
+```bash
+uv run --group model --group distillation --group eda pytest
+```
+
+### Hướng A
+
+Trên Windows, đặt `PYTHONUTF8=1` trước khi chạy (log và help của hướng A viết bằng tiếng Việt).
+
+Đặt dữ liệu vào `data/distillation/unlabeled/documents.parquet`. Thứ tự chia train/test đã cố định trong `config/distillation/shuffle_order.json` và được kiểm tra theo SHA256 của file này. Cần GPU cho dữ liệu thật.
+
+```bash
+uv run --group distillation python -m so_recommender.models.distillation.dataset.make_pairs
+uv run --group distillation python -m so_recommender.models.distillation.dataset.score_pairs
+uv run --group distillation python -m so_recommender.models.distillation.modeling.train --fp16
+uv run --group distillation python -m so_recommender.models.distillation.evaluation.spearman --attempts attempt_01
+uv run --group distillation python -m so_recommender.models.distillation.evaluation.evaluate --region test --k 1 5 10 20 --attempts attempt_01
+```
+
+### Hướng B
+
+Đọc dữ liệu sạch từ `data/clean/`, tham số ở `config/model.toml`. Các bước và lệnh chạy: [docs/11_model.md](docs/11_model.md).

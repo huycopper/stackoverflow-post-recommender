@@ -8,9 +8,9 @@ import torch
 from scipy.stats import spearmanr
 from sentence_transformers import SentenceTransformer
 
-from src.common.posts import load_raw_posts, read_pairs_df
-from src.common.text import student_text, with_prefix
-from src.config import BASE_MODEL, EMBED_BATCH, LABELED_PATH, MAX_SEQ_LENGTH, OUTPUT_DIR, RAW_PATH
+from so_recommender.models.distillation.common.posts import load_raw_posts, read_pairs_df
+from so_recommender.models.distillation.common.text import student_text, with_prefix
+from so_recommender.models.distillation.config import BASE_MODEL, EMBED_BATCH, LABELED_PATH, MAX_SEQ_LENGTH, OUTPUT_DIR, RAW_PATH
 
 
 def eval_model(

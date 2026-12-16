@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-from src.config import OUTPUT_DIR
+from so_recommender.models.distillation.config import OUTPUT_DIR
 
 
 # Find all the attempt_NN folders in output folder

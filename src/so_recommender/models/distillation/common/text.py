@@ -1,7 +1,7 @@
 import html
 import re
 
-from src.config import E5_PREFIX, MAX_WORDS
+from so_recommender.models.distillation.config import E5_PREFIX, MAX_WORDS
 
 _TAG_RE = re.compile(r"<[^>]+>")
 

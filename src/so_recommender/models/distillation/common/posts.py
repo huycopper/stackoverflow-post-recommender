@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.config import HOLDOUT_FRAC, ORDER_PATH, RAW_PATH
+from so_recommender.models.distillation.config import HOLDOUT_FRAC, ORDER_PATH, RAW_PATH
 
 
 def _is_missing(val) -> bool:
@@ -101,7 +101,7 @@ def load_order(path: Path | str = ORDER_PATH) -> dict:
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(
-            f"Không tìm thấy {path}. Hãy chạy `python -m src.dataset.prepare` trước."
+            f"Không tìm thấy {path}. Hãy chạy `python -m so_recommender.models.distillation.dataset.prepare` trước."
         )
     with open(path, encoding="utf-8") as f:
         return json.load(f)

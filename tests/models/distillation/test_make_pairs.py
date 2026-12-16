@@ -2,7 +2,7 @@ import unittest
 
 import torch
 
-from src.dataset.make_pairs import _dense_candidates
+from so_recommender.models.distillation.dataset.make_pairs import _dense_candidates
 
 
 class DenseCandidateTests(unittest.TestCase):

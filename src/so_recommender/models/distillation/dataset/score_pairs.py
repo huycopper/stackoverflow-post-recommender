@@ -7,9 +7,9 @@ import pandas as pd
 import torch
 from sentence_transformers import SentenceTransformer
 
-from src.common.posts import load_raw_posts, read_pairs_df, write_pairs_df
-from src.common.text import teacher_text
-from src.config import LABELED_PATH, RAW_PATH, SCORE_CHUNK_SIZE, TEACHER_BATCH, TEACHER_MODEL
+from so_recommender.models.distillation.common.posts import load_raw_posts, read_pairs_df, write_pairs_df
+from so_recommender.models.distillation.common.text import teacher_text
+from so_recommender.models.distillation.config import LABELED_PATH, RAW_PATH, SCORE_CHUNK_SIZE, TEACHER_BATCH, TEACHER_MODEL
 
 
 def _print_histogram(scores: np.ndarray, bins: int = 10) -> None:

@@ -2,8 +2,8 @@ import unittest
 
 import pandas as pd
 
-from src.evaluation.metrics import evaluate_rankings
-from src.evaluation.retrieval import (
+from so_recommender.models.distillation.evaluation.metrics import evaluate_rankings
+from so_recommender.models.distillation.evaluation.retrieval import (
     bm25_candidate_scores,
     build_candidate_graph,
     random_candidate_scores,

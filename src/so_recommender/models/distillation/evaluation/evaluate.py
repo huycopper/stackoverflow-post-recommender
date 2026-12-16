@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.common.posts import load_raw_posts, read_pairs_df
-from src.config import BASE_MODEL, LABELED_PATH, OUTPUT_DIR, RAW_PATH, SEED
-from src.evaluation.metrics import evaluate_rankings
-from src.evaluation.retrieval import (
+from so_recommender.models.distillation.common.posts import load_raw_posts, read_pairs_df
+from so_recommender.models.distillation.config import BASE_MODEL, LABELED_PATH, OUTPUT_DIR, RAW_PATH, SEED
+from so_recommender.models.distillation.evaluation.metrics import evaluate_rankings
+from so_recommender.models.distillation.evaluation.retrieval import (
     bm25_candidate_scores,
     build_candidate_graph,
     dense_candidate_scores,

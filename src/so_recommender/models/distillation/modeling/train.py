@@ -18,10 +18,10 @@ from sentence_transformers.sentence_transformer.trainer import SentenceTransform
 from sentence_transformers.training_args import SentenceTransformerTrainingArguments
 from transformers import TrainerCallback, TrainerControl, TrainerState
 
-from src.common.posts import load_raw_posts, read_pairs_df
-from src.common.text import student_text, with_prefix
-from src.config import BASE_MODEL, MAX_SEQ_LENGTH, LABELED_PATH, OUTPUT_DIR, RAW_PATH, SEED
-from src.modeling.artifacts import get_next_attempt_dir, list_attempts, save_log
+from so_recommender.models.distillation.common.posts import load_raw_posts, read_pairs_df
+from so_recommender.models.distillation.common.text import student_text, with_prefix
+from so_recommender.models.distillation.config import BASE_MODEL, MAX_SEQ_LENGTH, LABELED_PATH, OUTPUT_DIR, RAW_PATH, SEED
+from so_recommender.models.distillation.modeling.artifacts import get_next_attempt_dir, list_attempts, save_log
 
 WARMUP_RATIO = 0.1
 
@@ -59,7 +59,7 @@ def load_checked_pairs(paths: list[Path], expected_region: str, required: bool =
         if df["score"].isna().any():
             raise ValueError(
                 f"{p} có cặp vùng '{expected_region}' chưa chấm điểm (NaN). "
-                "Hãy chạy `python -m src.dataset.score_pairs` trước."
+                "Hãy chạy `python -m so_recommender.models.distillation.dataset.score_pairs` trước."
             )
         frames.append(df[["id1", "id2", "score"]])
     if not frames:

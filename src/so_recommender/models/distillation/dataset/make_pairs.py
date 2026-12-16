@@ -9,7 +9,7 @@ import pandas as pd
 import torch
 from sentence_transformers import SentenceTransformer
 
-from src.common.posts import (
+from so_recommender.models.distillation.common.posts import (
     check_order_matches,
     get_regions,
     load_order,
@@ -20,8 +20,8 @@ from src.common.posts import (
     region_of_range,
     write_pairs_df,
 )
-from src.common.text import teacher_text, with_prefix
-from src.config import (
+from so_recommender.models.distillation.common.text import teacher_text, with_prefix
+from so_recommender.models.distillation.config import (
     BASE_MODEL,
     DENSE_MID_RANGE,
     EMBED_BATCH,
@@ -37,7 +37,7 @@ from src.config import (
     SEED,
     TAG_MAX_DF_FRAC,
 )
-from src.dataset.tags import build_tag_index, compute_idf, get_tag_counts, tag_candidates
+from so_recommender.models.distillation.dataset.tags import build_tag_index, compute_idf, get_tag_counts, tag_candidates
 
 _SRC_ORDER = {"dense": 0, "dense_mid": 1, "tag": 2, "random": 3, "far": 4}
 

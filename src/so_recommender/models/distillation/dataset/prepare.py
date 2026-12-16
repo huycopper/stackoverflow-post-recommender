@@ -2,8 +2,8 @@ import argparse
 import json
 import random
 
-from src.common.posts import file_sha256, get_regions, load_raw_posts
-from src.config import ORDER_PATH, RAW_PATH, ROOT, SEED
+from so_recommender.models.distillation.common.posts import file_sha256, get_regions, load_raw_posts
+from so_recommender.models.distillation.config import ORDER_PATH, RAW_PATH, ROOT, SEED
 
 
 def main() -> None:

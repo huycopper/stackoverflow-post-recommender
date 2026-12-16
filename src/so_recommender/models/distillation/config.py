@@ -1,11 +1,11 @@
 from pathlib import Path
 
-ROOT       = Path(__file__).resolve().parent.parent  # Thư mục gốc dự án (SER/)
-DATA_DIR   = ROOT / "data"                           # Thư mục chứa dữ liệu
-RAW_PATH     = DATA_DIR / "unlabeled" / "documents.parquet"  # File dữ liệu gốc (310K bài thật)
-ORDER_PATH   = DATA_DIR / "shuffle_order.json"                # Thứ tự shuffle cố định (commit lên git)
+ROOT       = Path(__file__).resolve().parents[4]  # Project root
+DATA_DIR   = ROOT / "data" / "distillation"
+RAW_PATH     = DATA_DIR / "unlabeled" / "documents.parquet"
+ORDER_PATH   = ROOT / "config" / "distillation" / "shuffle_order.json"
 LABELED_PATH = DATA_DIR / "labeled.parquet"                   # File duy nhất lưu toàn bộ cặp (có cột region)
-OUTPUT_DIR = ROOT / "output"                         # Thư mục lưu các attempt_NN
+OUTPUT_DIR = DATA_DIR / "output"
 
 SEED         = 42                                    # Seed cố định để tái lập kết quả
 HOLDOUT_FRAC = 0.1                                   # Tỷ lệ vùng TEST ở cuối thứ tự đã shuffle

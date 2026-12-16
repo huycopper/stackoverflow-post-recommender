@@ -28,6 +28,19 @@ model = [
     "accelerate>=0.26",
     "bm25s>=0.2.6",
 ]
+# Distillation model (so_recommender.models.distillation): teacher scoring, e5 fine-tuning.
+distillation = [
+    "pyarrow>=17",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "tqdm>=4.66",
+    "torch>=2.4",
+    "transformers>=4.45",
+    "sentence-transformers>=3.3",
+    "datasets>=2.19",
+    "accelerate>=0.26",
+]
 
 [tool.uv]
 default-groups = ["dev", "explore"]
@@ -51,6 +64,7 @@ packages = ["src/so_recommender"]
 testpaths = ["tests"]
 
 [tool.ruff]
+extend-exclude = ["src/so_recommender/models/distillation", "tests/models/distillation"]
 line-length = 100
 target-version = "py311"
 

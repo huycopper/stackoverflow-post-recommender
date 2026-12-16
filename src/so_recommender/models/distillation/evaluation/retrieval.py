@@ -6,8 +6,8 @@ import pandas as pd
 import torch
 from sentence_transformers import SentenceTransformer
 
-from src.common.text import student_text, with_prefix
-from src.config import EMBED_BATCH, MAX_SEQ_LENGTH, SEED
+from so_recommender.models.distillation.common.text import student_text, with_prefix
+from so_recommender.models.distillation.config import EMBED_BATCH, MAX_SEQ_LENGTH, SEED
 
 CandidateGraph = dict[int, dict[int, float]]
 _TOKEN_RE = re.compile(r"\w+", flags=re.UNICODE)
