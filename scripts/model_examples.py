@@ -38,30 +38,39 @@ def main() -> None:
 
     labels = pd.read_parquet(cfg.out_dir / "labels.parquet")
     labels = labels[labels["split"] == args.split].set_index("duplicate_id")
-    texts = pd.read_parquet(cfg.out_dir / "texts.parquet",
-                            columns=["question_id", "text_c", "text_cm", "n_comments"])
+    texts = pd.read_parquet(
+        cfg.out_dir / "texts.parquet", columns=["question_id", "text_c", "text_cm", "n_comments"]
+    )
     texts = texts.set_index("question_id")
     ranks = {}
     for variant in ("c", "cm"):
         path = cfg.rankings_dir / f"{args.system}__{variant}__{args.split}.parquet"
         r = pd.read_parquet(path).set_index("query_id")["ranked_ids"]
-        ranks[variant] = pd.Series({
-            q: best_rank(list(r[q]), labels.at[q, "relevant"], labels.at[q, "ignore"])
-            for q in labels.index
-        })
+        ranks[variant] = pd.Series(
+            {
+                q: best_rank(list(r[q]), labels.at[q, "relevant"], labels.at[q, "ignore"])
+                for q in labels.index
+            }
+        )
     df = pd.DataFrame(ranks)
     df = df[texts.loc[df.index, "n_comments"].to_numpy() > 0]
     df["gain"] = df["c"] - df["cm"]  # positive: comments moved the original up
 
-    lines = [f"# {args.system}: câu gốc lên hoặc xuống hạng nhiều nhất khi thêm comment", "",
-             f"{len(df)} query có comment. Hạng {MISS} nghĩa là không có trong top lưu lại.", ""]
-    for title, part in (("Comment giúp", df.nlargest(args.n, "gain")),
-                        ("Comment làm hại", df.nsmallest(args.n, "gain"))):
+    lines = [
+        f"# {args.system}: câu gốc lên hoặc xuống hạng nhiều nhất khi thêm comment",
+        "",
+        f"{len(df)} query có comment. Hạng {MISS} nghĩa là không có trong top lưu lại.",
+        "",
+    ]
+    for title, part in (
+        ("Comment giúp", df.nlargest(args.n, "gain")),
+        ("Comment làm hại", df.nsmallest(args.n, "gain")),
+    ):
         lines += [f"## {title}", ""]
         for q, row in part.iterrows():
             orig = labels.at[q, "relevant"][0]
             query_text = texts.at[q, "text_cm"]
-            comments = query_text[len(texts.at[q, "text_c"]):].strip()
+            comments = query_text[len(texts.at[q, "text_c"]) :].strip()
             lines += [
                 f"### Query {q}: hạng {row['c']} → {row['cm']}",
                 "",

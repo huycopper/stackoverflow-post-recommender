@@ -1,0 +1,138 @@
+{
+  "test_queries": 6816,
+  "rank_of_original_fine_tuned_cm": {
+    "1": 0.1157,
+    "2-10": 0.2452,
+    "11-100": 0.2722,
+    ">100": 0.3669
+  },
+  "mrr@10_by": {
+    "title_words_in_common": {
+      "0": {
+        "queries": 2473,
+        "zero_shot_c": 0.0321,
+        "fine_tuned_c": 0.078,
+        "fine_tuned_cm": 0.1175
+      },
+      "1": {
+        "queries": 2269,
+        "zero_shot_c": 0.0679,
+        "fine_tuned_c": 0.1464,
+        "fine_tuned_cm": 0.1878
+      },
+      "2": {
+        "queries": 1201,
+        "zero_shot_c": 0.1201,
+        "fine_tuned_c": 0.2092,
+        "fine_tuned_cm": 0.2201
+      },
+      "3+": {
+        "queries": 873,
+        "zero_shot_c": 0.2467,
+        "fine_tuned_c": 0.3291,
+        "fine_tuned_cm": 0.316
+      }
+    },
+    "training_pairs_of_original": {
+      "0": {
+        "queries": 1463,
+        "zero_shot_c": 0.1815,
+        "fine_tuned_c": 0.1809,
+        "fine_tuned_cm": 0.1906
+      },
+      "1-4": {
+        "queries": 1529,
+        "zero_shot_c": 0.1128,
+        "fine_tuned_c": 0.1732,
+        "fine_tuned_cm": 0.1796
+      },
+      "5-19": {
+        "queries": 1136,
+        "zero_shot_c": 0.072,
+        "fine_tuned_c": 0.1335,
+        "fine_tuned_cm": 0.149
+      },
+      "20-99": {
+        "queries": 1191,
+        "zero_shot_c": 0.041,
+        "fine_tuned_c": 0.1302,
+        "fine_tuned_cm": 0.1608
+      },
+      "100+": {
+        "queries": 1497,
+        "zero_shot_c": 0.0163,
+        "fine_tuned_c": 0.152,
+        "fine_tuned_cm": 0.2289
+      }
+    },
+    "query_words": {
+      "<=50": {
+        "queries": 1596,
+        "zero_shot_c": 0.0848,
+        "fine_tuned_c": 0.1798,
+        "fine_tuned_cm": 0.2224
+      },
+      "51-100": {
+        "queries": 3108,
+        "zero_shot_c": 0.0887,
+        "fine_tuned_c": 0.1531,
+        "fine_tuned_cm": 0.1788
+      },
+      "101-200": {
+        "queries": 1818,
+        "zero_shot_c": 0.0926,
+        "fine_tuned_c": 0.146,
+        "fine_tuned_cm": 0.17
+      },
+      ">200": {
+        "queries": 294,
+        "zero_shot_c": 0.0472,
+        "fine_tuned_c": 0.1212,
+        "fine_tuned_cm": 0.1261
+      }
+    },
+    "years_after_original": {
+      "<2": {
+        "queries": 1421,
+        "zero_shot_c": 0.1168,
+        "fine_tuned_c": 0.2059,
+        "fine_tuned_cm": 0.2578
+      },
+      "2-5": {
+        "queries": 1084,
+        "zero_shot_c": 0.109,
+        "fine_tuned_c": 0.1664,
+        "fine_tuned_cm": 0.205
+      },
+      "5-10": {
+        "queries": 1854,
+        "zero_shot_c": 0.0937,
+        "fine_tuned_c": 0.159,
+        "fine_tuned_cm": 0.1584
+      },
+      ">10": {
+        "queries": 2457,
+        "zero_shot_c": 0.0551,
+        "fine_tuned_c": 0.1205,
+        "fine_tuned_cm": 0.1524
+      }
+    }
+  },
+  "read_by_hand": {
+    "queries": 100,
+    "categories": {
+      "label_gap": 34,
+      "near_topic": 28,
+      "missing_text": 16,
+      "other_wording": 16,
+      "weak_label": 6
+    },
+    "meaning": {
+      "label_gap": "a top-3 result asks the same thing; the label lists another post",
+      "near_topic": "the top 3 share the library or topic but not the problem",
+      "missing_text": "the cause is in the code, error text or screenshot that the input leaves out",
+      "other_wording": "the original states the rule or cause in words the query does not use",
+      "weak_label": "the linked original covers only a side issue of the query"
+    }
+  }
+}

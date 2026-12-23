@@ -12,10 +12,19 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = ["src/so_recommender/__init__.py", "src/so_recommender/models/__init__.py",
-        "config/model.toml", "pyproject.toml"]
-DATA = ["labels.parquet", "pairs_train.parquet", "pairs_val.parquet", "hard_negatives.parquet",
-        "texts.parquet"]
+CODE = [
+    "src/so_recommender/__init__.py",
+    "src/so_recommender/models/__init__.py",
+    "config/model.toml",
+    "pyproject.toml",
+]
+DATA = [
+    "labels.parquet",
+    "pairs_train.parquet",
+    "pairs_val.parquet",
+    "hard_negatives.parquet",
+    "texts.parquet",
+]
 
 
 def main() -> None:
@@ -30,7 +39,9 @@ def main() -> None:
     files += sorted((ROOT / "data/model/rankings").glob("*.parquet"))
     missing = [str(f) for f in files if not f.exists()]
     if missing:
-        raise SystemExit(f"missing (run `python -m so_recommender.models.contrastive prepare` first): {missing}")
+        raise SystemExit(
+            f"missing (run `python -m so_recommender.models.contrastive prepare` first): {missing}"
+        )
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for f in files:
             zf.write(f, f.relative_to(ROOT).as_posix())

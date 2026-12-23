@@ -4,7 +4,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from so_recommender.models.contrastive.metrics import filtered, paired_bootstrap, query_metrics, score_rankings
+from so_recommender.models.contrastive.metrics import (
+    filtered,
+    paired_bootstrap,
+    query_metrics,
+    score_rankings,
+)
 
 
 def test_query_metrics_single_relevant():

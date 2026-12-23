@@ -41,10 +41,52 @@ warmup_ratio = 0.1
 # Hard negatives per pair, mined with BM25 among posts that are not linked to the query.
 hard_negatives = 1
 hard_negative_depth = 30
+# Cosines are multiplied by this before the softmax (20 is the library default).
+scale = 20.0
 eval_steps = 250
 # Model selection on val: a fixed sample of val queries against their originals plus random posts.
 val_queries = 2000
 val_distractors = 30000
+
+# Experiments beyond the main plan (scripts/model_experiments.py, decision D22). Each one
+# overrides only the keys listed here; everything else stays as in [encoder] and [train].
+[experiments.e5_ft_nohn.train]
+use_hard_negatives = false      # in-batch negatives only, on the same pairs
+[experiments.e5_ft_tau10.train]
+scale = 10.0
+[experiments.e5_ft_tau50.train]
+scale = 50.0
+[experiments.bge_ft.encoder]
+base_model = "BAAI/bge-small-en-v1.5"
+prefix = ""                     # bge needs no instruction when both sides are the same kind of text
+[experiments.bge_zero.encoder]
+base_model = "BAAI/bge-small-en-v1.5"
+prefix = ""
+[experiments.e5base_zero.encoder]
+base_model = "intfloat/e5-base-v2"
+batch_size = 64
+
+[hung]
+# Direction 1 (Hung's distilled student, repo NLightBKA/SER) scored on this repo's test set by
+# scripts/model_compare_hung.py. Text and split settings copy his src/config.py.
+models_dir = "data/hung_models"         # attempt_02_c (no comments), attempt_01_cm (comments)
+shuffle_order = "data/hung_models/shuffle_order.json"   # his data/shuffle_order.json
+documents = "data/clean/documents.parquet"              # the file his shuffle order was made on
+prefix = "query: "
+max_words = 256
+max_seq_length = 256
+holdout_frac = 0.1
+
+[web_index]
+# Precomputed corpus vectors for the web app (scripts/export_web_index.py), so the app only
+# loads them and builds FAISS instead of encoding 310,722 posts on a CPU.
+out_dir = "data/web_index"
+direction2_seed = 13                    # the seed handed over in output_huy on Drive
+
+[related]
+# Second exam (scripts/model_related_eval.py): questions linked from a non-duplicate question's
+# body, read from the raw API responses.
+raw_dir = "data/raw"
 
 [eval]
 ks = [1, 5, 10, 20, 100]

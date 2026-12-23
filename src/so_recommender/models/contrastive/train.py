@@ -86,7 +86,7 @@ def val_evaluator(cfg: ModelConfig, labels: pd.DataFrame, texts: pd.Series, pref
     )
 
 
-def train(cfg: ModelConfig, variant: str, seed: int) -> Path:
+def train(cfg: ModelConfig, variant: str, seed: int, system: str = "e5_ft") -> Path:
     import torch
     from datasets import Dataset
     from sentence_transformers import (
@@ -107,9 +107,12 @@ def train(cfg: ModelConfig, variant: str, seed: int) -> Path:
     tc = cfg.train
 
     triples = build_triples(pairs, negatives, texts, prefix, tc["hard_negatives"])
+    if not tc.get("use_hard_negatives", True):
+        # Same pairs as the main runs, so only the hard negative itself is taken away.
+        triples = triples[["anchor", "positive"]]
     model = SentenceTransformer(cfg.encoder["base_model"])
     model.max_seq_length = cfg.encoder["max_seq_length"]
-    name = f"e5_ft__{variant}__s{seed}"
+    name = f"{system}__{variant}__s{seed}"
     run_dir = cfg.models_dir / name
     ckpt_dir = cfg.out_dir / "checkpoints" / name
     args = SentenceTransformerTrainingArguments(
@@ -141,7 +144,7 @@ def train(cfg: ModelConfig, variant: str, seed: int) -> Path:
         # plain batch), but activations are computed mini_batch_size at a time. A plain batch of
         # 64 triples of 512 tokens ran out of memory on a 15 GB T4.
         loss=losses.CachedMultipleNegativesRankingLoss(
-            model, mini_batch_size=tc.get("mini_batch_size", 16)
+            model, scale=tc.get("scale", 20.0), mini_batch_size=tc.get("mini_batch_size", 16)
         ),
         evaluator=val_evaluator(cfg, labels, texts, prefix),
     )
@@ -150,6 +153,10 @@ def train(cfg: ModelConfig, variant: str, seed: int) -> Path:
     trainer.train(resume_from_checkpoint=resume or None)
     model.save(str(run_dir))
     log = {
+        "system": system,
+        "base_model": cfg.encoder["base_model"],
+        "scale": tc.get("scale", 20.0),
+        "hard_negatives": tc["hard_negatives"] if tc.get("use_hard_negatives", True) else 0,
         "variant": variant,
         "seed": seed,
         "triples": len(triples),

@@ -1,0 +1,10 @@
+{
+  "test_queries": 6816,
+  "documents": 310722,
+  "queries_by_hung_region": {
+    "train": 6129,
+    "test": 687
+  },
+  "queries_in_hung_train_with_original_in_hung_train": 5618,
+  "hung_cm_differs_from_cm_fair": 20961
+}

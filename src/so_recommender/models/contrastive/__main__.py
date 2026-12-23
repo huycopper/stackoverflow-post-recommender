@@ -6,6 +6,7 @@ bm25                         BM25 rankings for val and test, every variant
 dense --system NAME --model PATH_OR_NAME [--variants ...]
                              rankings with an encoder; {variant} in PATH is replaced
 train --variant c --seed 13  fine-tune the encoder
+                             train and dense take --experiment NAME ([experiments] in the config)
 report [--split test]        metrics tables and C vs C+Cm comparisons
 """
 
@@ -19,7 +20,7 @@ import time
 
 import pandas as pd
 
-from .config import ModelConfig, load_config
+from .config import ModelConfig, load_config, with_experiment
 from .text import ALL_VARIANTS, MIXED, VARIANTS, sides, text_column
 
 log = logging.getLogger("so_recommender.models.contrastive")
@@ -129,6 +130,7 @@ def cmd_dense(cfg: ModelConfig, args) -> None:
     from .retrieval import dense_rank, encode
 
     query_ids = _queries(cfg, args.splits)
+    model_path = args.model or cfg.encoder["base_model"]
     emb_dir = cfg.out_dir / "embeddings"
     # Mixed variants need the vectors of both sides, so those are cached on disk too.
     keep = args.keep_embeddings or any(v in MIXED for v in args.variants)
@@ -137,13 +139,13 @@ def cmd_dense(cfg: ModelConfig, args) -> None:
     def embeddings(text_variant: str, model_variant: str) -> tuple[list[int], np.ndarray]:
         # One model for every variant (zero-shot) or one per variant (fine-tuned): the cache key
         # names the model as well as the text, so vectors of different models never mix.
-        model_key = model_variant if "{variant}" in args.model else "base"
+        model_key = model_variant if "{variant}" in model_path else "base"
         cache = emb_dir / f"{args.system}__model-{model_key}__text-{text_variant}.npy"
         texts = _load_texts(cfg, text_variant)
         ids = texts["question_id"].tolist()
         if cache.exists():
             return ids, np.load(cache)
-        path = args.model.replace("{variant}", model_variant)
+        path = model_path.replace("{variant}", model_variant)
         if path not in models:
             model = SentenceTransformer(path)
             model.max_seq_length = cfg.encoder["max_seq_length"]
@@ -181,7 +183,7 @@ def cmd_dense(cfg: ModelConfig, args) -> None:
 def cmd_train(cfg: ModelConfig, args) -> None:
     from .train import train
 
-    print(train(cfg, args.variant, args.seed))
+    print(train(cfg, args.variant, args.seed, args.experiment or "e5_ft"))
 
 
 def snapshot_cutoff(cfg: ModelConfig) -> pd.Timestamp:
@@ -242,19 +244,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--splits", nargs="+", default=["val", "test"])
     p = sub.add_parser("dense")
     p.add_argument("--system", required=True)
-    p.add_argument("--model", required=True)
+    p.add_argument("--model", help="default: the base model of the config or experiment")
+    p.add_argument("--experiment")
     p.add_argument("--variants", nargs="+", default=list(ALL_VARIANTS), choices=ALL_VARIANTS)
     p.add_argument("--splits", nargs="+", default=["val", "test"])
     p.add_argument("--keep-embeddings", action="store_true")
     p = sub.add_parser("train")
     p.add_argument("--variant", required=True, choices=VARIANTS)
     p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--experiment")
     p = sub.add_parser("report")
     p.add_argument("--split", default="test")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = load_config(args.config)
+    if getattr(args, "experiment", None):
+        cfg = with_experiment(cfg, args.experiment)
     {
         "prepare": cmd_prepare,
         "snapshot": cmd_snapshot,
