@@ -125,6 +125,60 @@ def seed_means(cfg, labels: pd.DataFrame, seen_ids: set) -> dict:
     return out
 
 
+def scale_contrasts(cfg, labels: pd.DataFrame, seen_ids: set) -> dict:
+    """The two scales of SEED_MEANS against each other and against the zero-shot encoder.
+
+    Per-query scores are averaged over SEEDS first. `comment_gain` compares what the comments add
+    (C+Cm minus C) at the default scale with what they add at scale 50.
+    """
+    low, high = SEED_MEANS
+    out: dict = {}
+    for split in ("val", "test"):
+        part = labels[labels["split"] == split].reset_index(drop=True)
+        seen = part["relevant"].map(lambda rel: any(r in seen_ids for r in rel)).to_numpy()
+        scores: dict = {}
+        for name, variant in [(n, v) for n in SEED_MEANS for v in ("c", "cm")] + [("e5_zero", "c")]:
+            runs = [f"{name}_s{seed}" for seed in SEEDS] if name != "e5_zero" else [name]
+            paths = [cfg.rankings_dir / f"{run}__{variant}__{split}.parquet" for run in runs]
+            if not all(p.exists() for p in paths):
+                return {}
+            tables = [score_rankings(pd.read_parquet(p), part, cfg.eval["ks"]) for p in paths]
+            scores[name, variant] = {
+                m: np.mean([t[m].to_numpy() for t in tables], axis=0) for m in METRICS
+            }
+        mrr = {key: value["mrr@10"] for key, value in scores.items()}
+        contrasts = {
+            "c": (mrr[low, "c"], mrr[high, "c"]),
+            "cm": (mrr[low, "cm"], mrr[high, "cm"]),
+            "comment_gain": (
+                mrr[low, "cm"] - mrr[low, "c"],
+                mrr[high, "cm"] - mrr[high, "c"],
+            ),
+            "zero_c_to_c": (mrr["e5_zero", "c"], mrr[high, "c"]),
+            "zero_c_to_cm": (mrr["e5_zero", "c"], mrr[high, "cm"]),
+        }
+        out[split] = {
+            "means": {
+                "|".join(key): {m: round(float(x.mean()), 4) for m, x in value.items()}
+                for key, value in scores.items()
+            },
+            "mrr@10": {
+                f"{name}_{group}": {
+                    k: round(v, 4)
+                    for k, v in paired_bootstrap(
+                        base[mask],
+                        other[mask],
+                        cfg.eval["bootstrap_samples"],
+                        cfg.eval["bootstrap_seed"],
+                    ).items()
+                }
+                for name, (base, other) in contrasts.items()
+                for group, mask in (("all", seen | True), ("seen", seen), ("unseen", ~seen))
+            },
+        }
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default="config/model.toml")
@@ -174,6 +228,7 @@ def main() -> None:
                     )
         out[split] = {"systems": table, "comparisons": compared}
     out["seed_means"] = seed_means(cfg, labels, seen_ids)
+    out["scale_contrasts"] = scale_contrasts(cfg, labels, seen_ids)
     path = cfg.reports_dir / "experiments.json"
     path.write_text(json.dumps(out, indent=2), encoding="utf-8")
     for split in ("val", "test"):
@@ -186,6 +241,10 @@ def main() -> None:
         print(name, "mean over seeds, C against C+Cm")
         rows = {g: v for g, v in block["mrr@10"].items() if g != "per_seed"}
         print(pd.DataFrame(rows).T.to_string())
+    for split, block in out["scale_contrasts"].items():
+        print(split, SEED_MEANS[1], "against", SEED_MEANS[0], "and zero-shot, mean over seeds")
+        print(pd.DataFrame(block["means"]).T.to_string())
+        print(pd.DataFrame(block["mrr@10"]).T.to_string())
 
 
 if __name__ == "__main__":

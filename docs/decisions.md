@@ -183,9 +183,10 @@ Mỗi quyết định ghi: **ngày, quyết định, lý do, người chốt**. 
   - Đường cong học từ nhật ký train, và phân tích lỗi trên 100 query tìm sai.
 - **Lý do:** môn Deep Learning cần biết từng thành phần đóng góp bao nhiêu và vì sao chọn encoder này. Trước đó báo cáo mới có một encoder và một cấu hình loss.
 - **Cách làm:** mỗi thí nghiệm là một mục `[experiments.<tên>]` trong `config/model.toml`, chỉ ghi đè khóa cần đổi. Chạy bằng `scripts/model_experiments.py`. Chia tập, đáp án và cách chấm giữ nguyên. Bỏ hard negative vẫn dùng đúng 58.049 cặp train cũ. Nếu phải chọn cấu hình thì chọn theo tập val, tập test chỉ để báo cáo.
-- **Giới hạn:** mỗi thí nghiệm một seed. Ba seed của model chính lệch nhau tới 0,006 MRR@10, nên chênh lệch cỡ đó chưa kết luận được.
-- **Kết quả:** comment giúp ích cả khi fine-tune bge-small. Bỏ hard negative thì điểm chung giảm nhưng nhóm câu gốc chưa gặp tăng. τ = 50 tốt hơn τ = 20 trên cả val và test, và ở τ = 50 comment vẫn giúp ích (0,177 → 0,207, +0,030). Bản chính giữ τ = 20 vì τ = 50 mới có một seed. Bảng số ở [11_model.md](11_model.md).
+- **Giới hạn:** mỗi thí nghiệm một seed (τ = 50 sau đó chạy đủ ba seed, xem phần kết quả bổ sung). Ba seed của model chính lệch nhau tới 0,006 MRR@10, nên chênh lệch cỡ đó chưa kết luận được.
+- **Kết quả (seed 13):** comment giúp ích cả khi fine-tune bge-small. Bỏ hard negative thì điểm chung giảm nhưng nhóm câu gốc chưa gặp tăng. τ = 50 tốt hơn τ = 20 trên cả val và test, và ở τ = 50 comment vẫn giúp ích (0,177 → 0,207, +0,030). Bản chính giữ τ = 20 vì τ = 50 mới có một seed. Bảng số ở [11_model.md](11_model.md).
 - **Bổ sung (23/12/2026, ghi trước khi có kết quả):** chạy thêm seed 42 và 87 ở τ = 50 cho `c` và `cm`. So `cm` với `c` trên điểm trung bình 3 seed, giống bản chính. Riêng nhóm câu gốc chưa gặp, tính thêm trên val và test gộp lại (2.434 query), vì mỗi tập quá ít câu. Cách gộp này nghĩ ra sau khi đã thấy kết quả một seed, nên báo cáo phải ghi là phân tích thêm.
+- **Kết quả bổ sung (24/12/2026, ba seed):** ở τ = 50, `c` đạt 0,170 và `cm` đạt 0,207 trên test, tức +0,037 [+0,031, +0,043]; trên val +0,028 [+0,023, +0,034]. Với câu gốc chưa gặp: test +0,018 [+0,006, +0,031], val +0,011 [−0,003, +0,024], gộp hai tập +0,015 [+0,006, +0,025]. Seed 87 của `c` thấp hơn hai seed kia 0,020, nên mức tăng một seed dao động từ +0,029 đến +0,051. Bản chính vẫn là τ = 20; có đổi sang τ = 50 hay không thì nhóm chưa quyết định.
 - **Người chốt:** Nguyễn Huy.
 
 ## Câu hỏi mở

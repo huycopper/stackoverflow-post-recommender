@@ -117,7 +117,7 @@ Mỗi lựa chọn dựa trên một đặc điểm đo được của dữ li�
 
 ### Thí nghiệm thêm về loss và encoder (D22, 23/12/2026)
 
-Mỗi thí nghiệm một seed (13), so với bản chính cùng seed. Các seed của bản chính lệch nhau tới 0,006, nên chênh lệch cỡ đó chưa kết luận được. Số đầy đủ, gồm tập val: `reports/model/experiments.json`.
+Bảng này dùng seed 13, so với bản chính cùng seed. Ba seed lệch nhau tới 0,006 ở τ = 20 và tới 0,020 ở τ = 50, nên chênh lệch nhỏ giữa các dòng một seed chưa kết luận được. Riêng τ = 50 đã chạy đủ ba seed, xem bảng tiếp theo. Số đầy đủ, gồm tập val: `reports/model/experiments.json`.
 
 | Cấu hình loss (đầu vào `c` nếu không ghi khác) | MRR@10 | Câu gốc đã gặp | Câu gốc chưa gặp | Chênh lệch so với bản chính |
 |---|---|---|---|---|
@@ -127,6 +127,25 @@ Mỗi thí nghiệm một seed (13), so với bản chính cùng seed. Các seed
 | τ = 50 | 0,177 | 0,175 | 0,186 | +0,021 [+0,018, +0,025] |
 | τ = 20, đầu vào `cm` | 0,183 | 0,181 | 0,192 | +0,027 [+0,021, +0,034] |
 | τ = 50, đầu vào `cm` | 0,207 | 0,207 | 0,208 | +0,024 [+0,021, +0,028] so với `cm` τ = 20 |
+
+So τ = 20 với τ = 50, trung bình ba seed (13, 42, 87), tập test:
+
+| Cấu hình | MRR@10 | Recall@10 | Recall@100 | Câu gốc đã gặp | Câu gốc chưa gặp |
+|---|---|---|---|---|---|
+| `c`, τ = 20 (bản chính) | 0,156 | 0,307 | 0,550 | 0,149 | 0,184 |
+| `c`, τ = 50 | 0,170 | 0,327 | 0,576 | 0,165 | 0,187 |
+| `cm`, τ = 20 (bản chính) | 0,184 | 0,339 | 0,605 | 0,182 | 0,194 |
+| `cm`, τ = 50 | 0,207 | 0,370 | 0,634 | 0,207 | 0,205 |
+
+| Mức tăng của `cm` so với `c` (MRR@10) | τ = 20 | τ = 50 |
+|---|---|---|
+| Test, tất cả | +0,028 [+0,023, +0,034] | +0,037 [+0,031, +0,043] |
+| Test, câu gốc chưa gặp | +0,010 [−0,003, +0,024] | +0,018 [+0,006, +0,031] |
+| Val, tất cả | +0,022 [+0,017, +0,027] | +0,028 [+0,023, +0,034] |
+| Val, câu gốc chưa gặp | +0,007 [−0,005, +0,020] | +0,011 [−0,003, +0,024] |
+| Val và test gộp, câu gốc chưa gặp (phân tích thêm) | +0,009 [+0,000, +0,018] | +0,015 [+0,006, +0,025] |
+
+Khoảng tin cậy chỉ tính biến động giữa các query, không tính biến động giữa các seed. Ở τ = 50, mức tăng của từng seed trên test là +0,030, +0,029 và +0,051.
 
 | Encoder | `c` | `cm` | `cm` so với `c` |
 |---|---|---|---|
@@ -138,8 +157,8 @@ Mỗi thí nghiệm một seed (13), so với bản chính cùng seed. Các seed
 
 - **Comment giúp ích ở cả hai encoder đã fine-tune.** Với câu gốc chưa gặp, mức tăng chưa có ý nghĩa thống kê ở cả hai.
 - **Hard negative làm điểm chung tăng nhưng làm nhóm câu gốc chưa gặp giảm.** Bỏ nó đi thì số ứng viên mỗi query cũng giảm từ 128 xuống 64, nên chưa tách được hai tác động. Có thể một số hard negative là câu trùng chưa ai đánh dấu; giả thuyết này chưa kiểm tra.
-- **τ = 20 (mặc định của thư viện) chưa phải giá trị tốt nhất.** Tập val cũng cho thấy τ = 50 hơn (+0,017 với `c`, +0,018 với `cm`). Kết quả chính vẫn giữ τ = 20, vì τ = 50 mới có một seed.
-- **Kết luận về comment không phụ thuộc τ.** Ở τ = 50, `cm` hơn `c` +0,030 [+0,024, +0,037] trên test và +0,024 [+0,019, +0,030] trên val. Với câu gốc chưa gặp, mức tăng có ý nghĩa trên test (+0,022 [+0,008, +0,036]) nhưng không có trên val (+0,007 [−0,007, +0,021]), nên chưa kết luận được.
+- **τ = 20 (mặc định của thư viện) chưa phải giá trị tốt nhất.** Trung bình ba seed, τ = 50 hơn +0,014 [+0,011, +0,016] với `c` và +0,022 [+0,020, +0,025] với `cm` trên test; trên val là +0,013 và +0,019. Seed nào cũng tăng. Kết quả chính vẫn giữ τ = 20, vì đã chốt trước khi chạy; đổi hay không do nhóm quyết định.
+- **Kết luận về comment không phụ thuộc τ.** Ở τ = 50, `cm` hơn `c` trên cả test và val. Với câu gốc chưa gặp, mức tăng ở τ = 50 có ý nghĩa thống kê trên test và khi gộp val với test, nhưng riêng val thì không. Phép gộp được thêm sau khi đã thấy kết quả seed 13.
 - **Không dùng bảng encoder làm lý do chọn model:** encoder đã chọn trước khi có các số này, và siêu tham số chưa dò cho encoder nào.
 
 ### Phân tích lỗi
@@ -258,4 +277,4 @@ Các câu xuất hiện nhiều nhất trong top 10 của `cmd` là câu về `I
 - 247 trên 68.151 query (0,36%; 15 query trong tập test) còn câu kiểu "Exact duplicate: [link]" do người hỏi tự viết trong nội dung. Link đã thành `[link]` nên không lộ câu gốc, chỉ lộ việc câu này là câu trùng. Số này quá nhỏ để ảnh hưởng tới kết quả, nên giữ nguyên.
 - Lúc train, model đọc mọi comment của câu gốc, kể cả loại viết sau câu trùng. `cm_snap` chỉ cắt lúc đánh giá.
 - Kho tìm kiếm gồm cả câu đăng sau query. Điều này áp dụng như nhau cho `c` và `cm`.
-- Ablation, thí nghiệm loss và encoder khác chỉ có 1 seed. Siêu tham số chưa dò: τ = 50 tốt hơn τ = 20 của bản chính, cả với `c` và `cm` (D22). Chưa thử τ trên 50.
+- Trừ τ = 50 (ba seed), ablation, thí nghiệm loss và encoder khác chỉ có 1 seed. Siêu tham số chưa dò: τ = 50 tốt hơn τ = 20 của bản chính, cả với `c` và `cm` (D22). Chưa thử τ trên 50.
