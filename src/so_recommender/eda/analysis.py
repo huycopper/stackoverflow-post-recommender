@@ -1,7 +1,7 @@
 """Run the EDA on data/clean and write figures + summary.json.
 
 Sections follow lecture L4: (1) variable types, (2) one variable at a time, (3) relationships,
-(4) structure in the text (SVD, k-means).
+(4) structure in the text (SVD, k-means), (5) the duplicate pairs.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from .figures import (
     svd_scatter,
     top_tags,
 )
+from .pairs import PAIRS_FILE, load_pairs, run_pairs
 from .summary import describe_frame, word_count
 from .text import svd_kmeans, tfidf
 
@@ -204,6 +205,13 @@ def run_eda(
         )
     )
     figs.append(elbow(report["kmeans"]["inertia_by_k"], figures / "fig09_kmeans_elbow.png"))
+
+    # 5. The duplicate pairs (question -> original).
+    if (clean / PAIRS_FILE).exists():
+        report["duplicate_pairs"], pair_figs = run_pairs(q, load_pairs(clean), figures, seed)
+        figs += pair_figs
+    else:
+        log.warning("no %s in %s: figures 15-17 skipped", PAIRS_FILE, clean)
 
     # B. Evidence for the cleaning decisions.
     stats = cleaning.load_stats(Path(stats_file)) if stats_file else None

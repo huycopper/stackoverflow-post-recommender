@@ -486,8 +486,8 @@
       "7": 15740.128178413006,
       "8": 15525.411744536887,
       "9": 15339.487562532995,
-      "10": 15162.770342226237,
-      "11": 14969.839766818739,
+      "10": 15162.770342226235,
+      "11": 14969.83976681874,
       "12": 14858.23526452605
     },
     "k": 8,
@@ -611,6 +611,135 @@
     ],
     "svd_100_explained_variance": 0.181,
     "svd_2d_explained_variance": 0.0103
+  },
+  "duplicate_pairs": {
+    "pairs": 76406,
+    "duplicates": 68151,
+    "originals": 18919,
+    "originals_per_duplicate_mean": 1.121,
+    "by_duplicates_of_original": {
+      "1": {
+        "originals": 11112,
+        "originals_share": 0.5873,
+        "pairs": 11112,
+        "pairs_share": 0.1454
+      },
+      "2–4": {
+        "originals": 5101,
+        "originals_share": 0.2696,
+        "pairs": 13256,
+        "pairs_share": 0.1735
+      },
+      "5–9": {
+        "originals": 1486,
+        "originals_share": 0.0785,
+        "pairs": 9551,
+        "pairs_share": 0.125
+      },
+      "10–49": {
+        "originals": 1060,
+        "originals_share": 0.056,
+        "pairs": 19739,
+        "pairs_share": 0.2583
+      },
+      "50–99": {
+        "originals": 96,
+        "originals_share": 0.0051,
+        "pairs": 6450,
+        "pairs_share": 0.0844
+      },
+      "100+": {
+        "originals": 64,
+        "originals_share": 0.0034,
+        "pairs": 16298,
+        "pairs_share": 0.2133
+      }
+    },
+    "top_originals_n": 100,
+    "top_originals_pairs_share": 0.2521,
+    "most_duplicated": [
+      {
+        "question_id": 45621722,
+        "title": "I'm getting an IndentationError (or a TabError). How do I fix it?",
+        "duplicates": 877
+      },
+      {
+        "question_id": 15112125,
+        "title": "How to test multiple variables for equality against a single value?",
+        "duplicates": 813
+      },
+      {
+        "question_id": 240178,
+        "title": "List of lists changes reflected across sublists unexpectedly",
+        "duplicates": 806
+      },
+      {
+        "question_id": 1373164,
+        "title": "How do I create variable variables?",
+        "duplicates": 764
+      },
+      {
+        "question_id": 47152691,
+        "title": "How can I pivot a dataframe?",
+        "duplicates": 727
+      },
+      {
+        "question_id": 53645882,
+        "title": "Pandas Merging 101",
+        "duplicates": 660
+      },
+      {
+        "question_id": 23294658,
+        "title": "Asking the user for input until they give a valid response",
+        "duplicates": 637
+      },
+      {
+        "question_id": 2612802,
+        "title": "How do I clone a list so that it doesn't change unexpectedly after assignment?",
+        "duplicates": 611
+      },
+      {
+        "question_id": 20449427,
+        "title": "How can I read inputs as numbers?",
+        "duplicates": 516
+      },
+      {
+        "question_id": 1132941,
+        "title": "\"Least Astonishment\" and the Mutable Default Argument",
+        "duplicates": 500
+      }
+    ],
+    "title_words_in_common": {
+      "groups": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4+"
+      ],
+      "duplicate_pairs": [
+        0.3457,
+        0.3617,
+        0.1953,
+        0.0661,
+        0.0313
+      ],
+      "unrelated_pairs": [
+        0.9283,
+        0.0655,
+        0.0057,
+        0.0004,
+        0.0001
+      ]
+    },
+    "gap_years": {
+      "median": 6.11,
+      "q1": 3.31,
+      "q3": 8.92,
+      "over_5_years": 0.6042,
+      "original_newer": 0.0346
+    },
+    "share_a_tag_besides_main": 0.5332
   },
   "cleaning": {
     "flow": [
@@ -869,6 +998,9 @@
     "fig14_parallel_coordinates.png",
     "fig08_svd_by_tag.png",
     "fig09_kmeans_elbow.png",
+    "fig15_duplicates_per_original.png",
+    "fig16_title_overlap.png",
+    "fig17_duplicate_gap.png",
     "fig10_cleaning_removed.png",
     "fig11_score_profile.png",
     "fig12_leaky_patterns.png",

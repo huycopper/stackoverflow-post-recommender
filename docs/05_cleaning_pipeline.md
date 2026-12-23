@@ -93,6 +93,7 @@ Do nhóm ETL làm. Kết quả và biểu đồ lưu trong `notebooks/eda.ipynb`
 ```bash
 docker compose -f docker-compose.clean.yml run --rm spark-clean python -m so_recommender.clean all
 uv run --group eda python scripts/link_leak.py          # comment trỏ tới câu gốc (cần data/raw)
+uv run --group eda python scripts/duplicate_pairs.py    # cặp câu trùng, cho hình 15–17 (cần data/raw)
 uv run --group eda python -m so_recommender.eda          # hình, summary.json và tables.md
 ```
 

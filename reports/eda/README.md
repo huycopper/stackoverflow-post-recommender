@@ -6,12 +6,13 @@ Chạy lại (khoảng 1 phút với bản 300 trang seed):
 
 ```bash
 uv run --group eda python scripts/link_leak.py          # cần data/raw
+uv run --group eda python scripts/duplicate_pairs.py    # cần data/raw, cho hình 15–17
 uv run --group eda python -m so_recommender.eda
 ```
 
 Số liệu đầy đủ nằm trong `summary.json` và `tables.md`, hình nằm trong `figures/`. Mọi con số dưới đây lấy từ lần chạy ngày **21/11/2026** trên bản dữ liệu **300 trang seed** (zip ngày 19/11/2026, 311.963 câu hỏi thô). Bản trước (100 trang seed, 93.399 câu sạch) nằm trong lịch sử git.
 
-Bước làm sạch không tạo cặp trùng, nhóm trùng và không chia train/val/test ([D17](../../docs/decisions.md)), nên EDA không phân tích theo câu gốc.
+Bước làm sạch không tạo cặp trùng và không chia train/val/test ([D17](../../docs/decisions.md)). Phần cặp câu trùng (hình 15–17, thêm ngày 23/12/2026, [D21](../../docs/decisions.md)) đọc `data/clean/duplicate_pairs.parquet`; thiếu file này thì EDA bỏ qua ba hình đó.
 
 ## Cách chọn biểu đồ
 
@@ -25,7 +26,8 @@ Bài giảng **L5–6 Data visualization** dạy chọn biểu đồ theo câu h
 | Mỗi nhóm có bao nhiêu, nhóm nào nhiều nhất? (xếp hạng) | Một biến phân loại và số đếm | Bar ngang, xếp từ lớn đến nhỏ | 2, 10, 12 |
 | Mỗi nhóm lại chia thành gì? (một tổng chia thành các phần) | Hai biến phân loại | Stacked bar | 11, 13 |
 | Số liệu thay đổi thế nào theo thời gian? | Một số theo từng tháng | Line | 1 |
-| Một biến số trải ra thế nào? (phân phối) | Một biến số liên tục | Histogram; thang log vì dữ liệu lệch phải | 3 |
+| Một biến số trải ra thế nào? (phân phối) | Một biến số liên tục | Histogram; thang log vì dữ liệu lệch phải | 3, 17 |
+| Hai tỉ lệ khác nhau thế nào ở từng nhóm? (so sánh) | Hai dãy phần trăm trên cùng các nhóm | Bar ghép đôi | 15, 16 |
 | Các nhóm khác nhau thế nào trên một biến? (phân phối theo nhóm) | Biến số chia theo nhóm | Box plot | 4 |
 | Hai biến số có liên quan không? (quan hệ) | Hai biến số liên tục | Scatter | 5 |
 | Nhiều biến số, cặp nào liên quan? (quan hệ) | Nhiều biến số | Scatterplot matrix, heatmap tương quan | 6, 7 |
@@ -121,6 +123,17 @@ Thêm: câu trả lời có trung vị 41 từ, mode bằng 0 vì có câu trả
 - **Hình 7** `fig07_correlation.png` (tương quan Spearman):
   - Ba biến `score`, `view_count`, `answer_count` tương quan với nhau (ρ = 0,68; 0,43; 0,53), yếu hơn bản 100 trang (0,75; 0,57; 0,66).
   - `comment_count` gần như **không tương quan** với biến nào (|ρ| ≤ 0,11). Số comment không phải là thước đo độ nổi tiếng mà là một tín hiệu riêng, nên đáng thử trong cấu hình `C+Cm`. Hình không cho biết nội dung comment có giúp gợi ý đúng hơn hay không.
+
+## 3b. Cặp câu trùng
+
+76.406 cặp có cả hai câu trong dữ liệu sạch, nối 68.151 câu trùng với 18.919 câu gốc (trung bình 1,12 câu gốc cho một câu trùng).
+
+- **Hình 15** `fig15_duplicates_per_original.png`. 58,7% câu gốc chỉ có một câu trùng, nhưng 6,4% câu gốc có từ 10 câu trùng trở lên giữ 55,6% số cặp. 100 câu gốc lớn nhất giữ 25,2%. Lớn nhất là câu về `IndentationError` (877 câu trùng). Model train trên các cặp này sẽ gặp câu gốc phổ biến rất nhiều lần, nên kết quả phải tách câu gốc đã gặp và chưa gặp.
+- **Hình 16** `fig16_title_overlap.png`. 34,6% cặp trùng không chung từ nào trong tiêu đề, 36,2% chung đúng một từ (không tính từ phổ biến và `python`). Ở cặp không liên quan, 92,8% không chung từ nào. Từ chung là tín hiệu có ích, nhưng một phần ba số cặp không có tín hiệu này ở tiêu đề. Hình chỉ xét tiêu đề, chưa xét nội dung.
+- **Hình 17** `fig17_duplicate_gap.png`. Câu trùng được đăng sau câu gốc với trung vị 6,1 năm; 60,4% số cặp cách nhau trên 5 năm. 3,5% cặp có câu gốc mới hơn câu trùng. Câu mới thường trỏ về câu cũ, khớp với cách chia tập theo thời gian.
+- Chỉ 53,3% số cặp có chung một tag ngoài `python`, nên lọc theo tag sẽ bỏ sót gần một nửa.
+
+Số câu trùng của mỗi câu gốc chỉ tính trong dữ liệu đã thu thập, bắt đầu từ các câu vote cao, nên có thể nghiêng về câu nổi tiếng.
 
 ## 4. Cấu trúc trong văn bản (SVD và k-means)
 
