@@ -169,6 +169,25 @@ Mỗi quyết định ghi: **ngày, quyết định, lý do, người chốt**. 
 - **Hệ quả:** train seed 42, 87 và hai ablation chạy trên máy cá nhân (RTX 4050) thay vì Colab, vì Colab hết hạn mức GPU.
 - **Người chốt:** Nguyễn Huy.
 
+### D21. EDA phân tích thêm cặp câu trùng (23/12/2026)
+- **Quyết định:** EDA có thêm phần cặp câu trùng → câu gốc (hình 15–17, mục `duplicate_pairs` trong `reports/eda/summary.json`). Thay cho phần "EDA không phân tích theo câu gốc" suy ra từ D17. Pipeline làm sạch không đổi, data contract không đổi.
+- **Lý do:** cặp trùng là nhãn để train và chấm model (D19), nên báo cáo cần cho thấy nhãn này trông thế nào.
+- **Cách làm:** `so_recommender.eda.pairs` đọc `data/clean/duplicate_pairs.parquet` (sinh bởi `scripts/duplicate_pairs.py`), chỉ giữ cặp có cả hai câu trong dữ liệu sạch. Số từ chung của tiêu đề được so với cặp không liên quan, tạo bằng cách xáo trộn câu gốc.
+- **Người chốt:** Nguyễn Huy.
+
+### D22. Thêm thí nghiệm về loss, encoder và phân tích lỗi (23/12/2026)
+- **Quyết định:** chạy thêm, chỉ để so sánh, không thay model chính của D19:
+  - Ablation loss trên cấu hình `c`, seed 13: bỏ hard negative (`e5_ft_nohn`), τ = 10 và τ = 50 (`e5_ft_tau10`, `e5_ft_tau50`). Sau đó train thêm `cm` với τ = 50 để so với `c` ở cùng τ.
+  - Encoder khác chưa fine-tune: `BAAI/bge-small-en-v1.5` (`bge_zero`), `intfloat/e5-base-v2` (`e5base_zero`), với `c` và `cm`.
+  - Fine-tune bge-small với `c` và `cm`, seed 13 (`bge_ft`), để xem mức lợi của comment có lặp lại ở encoder khác không.
+  - Đường cong học từ nhật ký train, và phân tích lỗi trên 100 query tìm sai.
+- **Lý do:** môn Deep Learning cần biết từng thành phần đóng góp bao nhiêu và vì sao chọn encoder này. Trước đó báo cáo mới có một encoder và một cấu hình loss.
+- **Cách làm:** mỗi thí nghiệm là một mục `[experiments.<tên>]` trong `config/model.toml`, chỉ ghi đè khóa cần đổi. Chạy bằng `scripts/model_experiments.py`. Chia tập, đáp án và cách chấm giữ nguyên. Bỏ hard negative vẫn dùng đúng 58.049 cặp train cũ. Nếu phải chọn cấu hình thì chọn theo tập val, tập test chỉ để báo cáo.
+- **Giới hạn:** mỗi thí nghiệm một seed. Ba seed của model chính lệch nhau tới 0,006 MRR@10, nên chênh lệch cỡ đó chưa kết luận được.
+- **Kết quả:** comment giúp ích cả khi fine-tune bge-small. Bỏ hard negative thì điểm chung giảm nhưng nhóm câu gốc chưa gặp tăng. τ = 50 tốt hơn τ = 20 trên cả val và test, và ở τ = 50 comment vẫn giúp ích (0,177 → 0,207, +0,030). Bản chính giữ τ = 20 vì τ = 50 mới có một seed. Bảng số ở [11_model.md](11_model.md).
+- **Bổ sung (23/12/2026, ghi trước khi có kết quả):** chạy thêm seed 42 và 87 ở τ = 50 cho `c` và `cm`. So `cm` với `c` trên điểm trung bình 3 seed, giống bản chính. Riêng nhóm câu gốc chưa gặp, tính thêm trên val và test gộp lại (2.434 query), vì mỗi tập quá ít câu. Cách gộp này nghĩ ra sau khi đã thấy kết quả một seed, nên báo cáo phải ghi là phân tích thêm.
+- **Người chốt:** Nguyễn Huy.
+
 ## Câu hỏi mở
 
 | # | Câu hỏi | Ai chốt | Trạng thái |

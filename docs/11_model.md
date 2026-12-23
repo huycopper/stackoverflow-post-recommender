@@ -53,6 +53,36 @@ Số liệu của lần chạy: `reports/model/prepare_stats.json`.
 - 2 epoch, batch 64, learning rate 3e-5, warmup 10%, fp16.
 - Mỗi 250 bước đo MRR@10 trên val: 2.000 query val, kho gồm câu gốc của chúng và 30.000 câu ngẫu nhiên. Giữ checkpoint tốt nhất.
 
+### Vì sao chọn model này
+
+Mỗi lựa chọn dựa trên một đặc điểm đo được của dữ liệu:
+
+| Đặc điểm của dữ liệu | Số đo | Lựa chọn |
+|---|---|---|
+| Câu trùng ít dùng chung từ | 34,6% cặp không chung từ nào ở tiêu đề. Với nhóm này trên tập test, BM25 đạt MRR@10 0,017, e5 fine-tune 0,079 (`c`, seed 13) | Tìm theo nghĩa bằng embedding, không chỉ theo từ khóa |
+| Kho lớn | 310.722 câu | Bi-encoder: mã hóa kho một lần, mỗi query chỉ mã hóa thêm một câu. Cross-encoder phải chạy lại cho từng cặp |
+| Văn bản dài hơn một câu | Đo trên 40.000 câu: `c` trung vị 114 token, 42% dài hơn 128 token. `cm` trung vị 172, 22% dài hơn 256 token | Encoder đọc được 512 token |
+| Chỉ có nhãn dương | 76.406 cặp trùng, không có nhãn "không trùng" | Loss tương phản, negative lấy trong batch và từ BM25 |
+| Câu gốc lặp lại nhiều | 6,4% câu gốc giữ 55,6% số cặp | Batch không chứa trùng văn bản; báo cáo tách câu gốc đã gặp và chưa gặp |
+| Hai phía cùng loại văn bản | Query và câu gốc đều là câu hỏi | Một encoder dùng chung, cùng tiền tố `query: ` |
+| Tiếng Anh, chuyên ngành Python | Kho chỉ có câu gắn tag `python` | Encoder tiếng Anh có sẵn, fine-tune trên cặp trùng |
+
+**Chọn encoder cụ thể bằng tiêu chí biết trước khi train** (số liệu lấy từ model card trên Hugging Face, tra ngày 23/12/2026):
+
+| Encoder | Tham số | Chiều vector | Đọc tối đa | StackOverflowDup (MAP) | AskUbuntuDup (MAP) | Kết luận |
+|---|---|---|---|---|---|---|
+| `e5-small-v2` | 33 triệu | 384 | 512 | 49,9 | 58,1 | Đạt mọi điều kiện, được dùng |
+| `bge-small-en-v1.5` | 33 triệu | 384 | 512 | 53,6 | 62,6 | Đạt mọi điều kiện, dùng để đối chứng (D22) |
+| `gte-small` | 33 triệu | 384 | 512 | 52,0 | 61,7 | Đạt mọi điều kiện, chưa chạy |
+| `e5-base-v2` | 109 triệu | 768 | 512 | 50,3 | 59,0 | Nặng gấp 3,3 lần `e5-small-v2`, điểm chỉ hơn 0,4 và 0,9 |
+| `all-MiniLM-L6-v2` | 23 triệu | 384 | 256 | | | Loại: 22% văn bản `cm` dài hơn 256 token; đã train sẵn trên cặp câu trùng Stack Exchange |
+| `multilingual-e5-small` | 118 triệu | 384 | 512 | | | Loại: dữ liệu chỉ có tiếng Anh, phần lớn tham số là từ vựng đa ngôn ngữ |
+| `bert-base-uncased`, `codebert-base` | khoảng 110 triệu (BERT) | 768 | 512 | | | Loại: chưa được train để so câu bằng cosine; code bị bỏ khỏi đầu vào nên không cần model đọc code |
+
+- **Miền dữ liệu:** E5 được pretrain trên khoảng 270 triệu cặp, trong đó có cặp (câu hỏi, câu trả lời được upvote) của Stack Exchange (Wang và cộng sự, 2022, mục 3). Bài báo không nêu cặp câu trùng trong nguồn này.
+- **Đầu vào đối xứng:** model card của E5 hướng dẫn dùng `query: ` cho cả hai phía với bài toán đối xứng.
+- **Tiêu chí không chọn ra một model duy nhất.** Ba model cỡ nhỏ đều đạt, và trên hai benchmark câu trùng ở trên `bge-small` và `gte-small` cao hơn `e5-small-v2`. D19 không ghi lý do chọn e5-small-v2 thay vì hai model kia. D22 chạy lại với `bge-small` để xem kết luận có phụ thuộc encoder không.
+
 ## Chỉ số và kiểm định
 
 - **Chỉ số:** MRR@10 (chỉ số chính), Recall@1/5/10/20/100, nDCG@10 (gain nhị phân). Tính trên từng query, rồi lấy trung bình.
@@ -85,6 +115,38 @@ Số liệu của lần chạy: `reports/model/prepare_stats.json`.
 - Lợi ích chủ yếu đến từ comment của các câu trong kho. Dùng cùng một model (train trên `cm`): thêm comment cho kho +0,038, cho query +0,008.
 - Với 1.429 query có câu gốc chưa gặp trong train, fine-tune trên `c` không hơn `e5_zero` (−0,001 [−0,017, +0,016]), và `cm` hơn `c` chưa có ý nghĩa thống kê (+0,010 [−0,003, +0,024]).
 
+### Thí nghiệm thêm về loss và encoder (D22, 23/12/2026)
+
+Mỗi thí nghiệm một seed (13), so với bản chính cùng seed. Các seed của bản chính lệch nhau tới 0,006, nên chênh lệch cỡ đó chưa kết luận được. Số đầy đủ, gồm tập val: `reports/model/experiments.json`.
+
+| Cấu hình loss (đầu vào `c` nếu không ghi khác) | MRR@10 | Câu gốc đã gặp | Câu gốc chưa gặp | Chênh lệch so với bản chính |
+|---|---|---|---|---|
+| Bản chính: có hard negative, τ = 20 | 0,156 | 0,148 | 0,186 | |
+| Bỏ hard negative | 0,120 | 0,092 | 0,226 | −0,036 [−0,041, −0,030] |
+| τ = 10 | 0,126 | 0,112 | 0,177 | −0,030 [−0,035, −0,025] |
+| τ = 50 | 0,177 | 0,175 | 0,186 | +0,021 [+0,018, +0,025] |
+| τ = 20, đầu vào `cm` | 0,183 | 0,181 | 0,192 | +0,027 [+0,021, +0,034] |
+| τ = 50, đầu vào `cm` | 0,207 | 0,207 | 0,208 | +0,024 [+0,021, +0,028] so với `cm` τ = 20 |
+
+| Encoder | `c` | `cm` | `cm` so với `c` |
+|---|---|---|---|
+| e5-small-v2 chưa train | 0,087 | 0,086 | −0,001 [−0,004, +0,003] |
+| e5-small-v2 fine-tune | 0,156 | 0,183 | +0,027 [+0,021, +0,034] |
+| bge-small-en-v1.5 chưa train | 0,121 | 0,131 | +0,011 [+0,007, +0,015] |
+| bge-small-en-v1.5 fine-tune | 0,131 | 0,166 | +0,035 [+0,029, +0,041] |
+| e5-base-v2 chưa train | 0,092 | 0,095 | +0,003 [−0,001, +0,007] |
+
+- **Comment giúp ích ở cả hai encoder đã fine-tune.** Với câu gốc chưa gặp, mức tăng chưa có ý nghĩa thống kê ở cả hai.
+- **Hard negative làm điểm chung tăng nhưng làm nhóm câu gốc chưa gặp giảm.** Bỏ nó đi thì số ứng viên mỗi query cũng giảm từ 128 xuống 64, nên chưa tách được hai tác động. Có thể một số hard negative là câu trùng chưa ai đánh dấu; giả thuyết này chưa kiểm tra.
+- **τ = 20 (mặc định của thư viện) chưa phải giá trị tốt nhất.** Tập val cũng cho thấy τ = 50 hơn (+0,017 với `c`, +0,018 với `cm`). Kết quả chính vẫn giữ τ = 20, vì τ = 50 mới có một seed.
+- **Kết luận về comment không phụ thuộc τ.** Ở τ = 50, `cm` hơn `c` +0,030 [+0,024, +0,037] trên test và +0,024 [+0,019, +0,030] trên val. Với câu gốc chưa gặp, mức tăng có ý nghĩa trên test (+0,022 [+0,008, +0,036]) nhưng không có trên val (+0,007 [−0,007, +0,021]), nên chưa kết luận được.
+- **Không dùng bảng encoder làm lý do chọn model:** encoder đã chọn trước khi có các số này, và siêu tham số chưa dò cho encoder nào.
+
+### Phân tích lỗi
+
+100 query lấy ngẫu nhiên trong số query mà `e5_ft_s13` với `cm` không đưa câu gốc vào top 10. Phân loại một lần, có dùng mô hình ngôn ngữ hỗ trợ, cần người trong nhóm rà lại (`reports/model/error_labels.csv`): 34 câu top 3 đã có câu hỏi tương đương nhưng nhãn trỏ tới bài khác, 28 câu cùng chủ đề khác vấn đề, 16 câu mà nguyên nhân nằm ở code hoặc thông báo lỗi bị bỏ khỏi đầu vào, 16 câu mà câu gốc diễn đạt khác, 6 câu mà nhãn chỉ liên quan một phần.
+
+Chi tiết, ablation, hạn chế và so với bản của Hung: [reports/model/so_sanh_va_phat_hien.md](../reports/model/so_sanh_va_phat_hien.md).
 
 ## Cách chạy
 
@@ -127,6 +189,24 @@ uv run --group model python -m so_recommender.models.contrastive report
 
 ```powershell
 uv run --group model python scripts/model_findings.py
+```
+
+Thí nghiệm của D22 (chạy lại sẽ bỏ qua bước đã xong), rồi chấm điểm, vẽ đường cong học và tổng hợp lỗi:
+
+```powershell
+uv run --group model python scripts/model_experiments.py
+```
+
+```powershell
+uv run --group model python scripts/model_experiments_report.py
+```
+
+```powershell
+uv run --group model python scripts/model_learning_curves.py
+```
+
+```powershell
+uv run --group model python scripts/model_error_analysis.py summary
 ```
 
 Kết quả ở `reports/model/`: `metrics_test_*.csv` (bảng theo nhóm query), `compare_test.csv` (bootstrap), `metrics_test.md`, `findings_numbers.json` (số bổ sung).
@@ -178,4 +258,4 @@ Các câu xuất hiện nhiều nhất trong top 10 của `cmd` là câu về `I
 - 247 trên 68.151 query (0,36%; 15 query trong tập test) còn câu kiểu "Exact duplicate: [link]" do người hỏi tự viết trong nội dung. Link đã thành `[link]` nên không lộ câu gốc, chỉ lộ việc câu này là câu trùng. Số này quá nhỏ để ảnh hưởng tới kết quả, nên giữ nguyên.
 - Lúc train, model đọc mọi comment của câu gốc, kể cả loại viết sau câu trùng. `cm_snap` chỉ cắt lúc đánh giá.
 - Kho tìm kiếm gồm cả câu đăng sau query. Điều này áp dụng như nhau cho `c` và `cm`.
-- Ablation chỉ có 1 seed.
+- Ablation, thí nghiệm loss và encoder khác chỉ có 1 seed. Siêu tham số chưa dò: τ = 50 tốt hơn τ = 20 của bản chính, cả với `c` và `cm` (D22). Chưa thử τ trên 50.
